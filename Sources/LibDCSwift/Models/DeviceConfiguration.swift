@@ -216,21 +216,78 @@ public enum DeviceConfiguration {
         return String(cString: cString)
     }
 
+    // MARK: - Device Errors
+
+    /// Why opening or closing a dive computer failed.
+    ///
+    /// Each case corresponds to a libdivecomputer `dc_status_t` failure, so a
+    /// consumer can tell the user what went wrong without importing the C
+    /// library.
+    public enum DeviceError: Error, Sendable, Equatable {
+        /// The device, or the operation requested of it, is not supported.
+        case unsupported
+        /// An argument was invalid. Includes opening a device before a BLE
+        /// manager has been injected with `setBLEManager`.
+        case invalidArguments
+        /// Memory could not be allocated.
+        case outOfMemory
+        /// The device could not be found.
+        case noDevice
+        /// Access to the device was denied.
+        case noAccess
+        /// The connection failed or dropped.
+        case io
+        /// The device did not respond in time.
+        case timeout
+        /// The device sent something the driver did not expect.
+        case protocolError
+        /// Data from the device was in an unexpected format.
+        case dataFormat
+        /// The operation was cancelled.
+        case cancelled
+        /// A status this package does not recognise, with its raw value.
+        case other(Int32)
+
+        /// Maps a libdivecomputer status to an error, or `nil` for
+        /// `DC_STATUS_SUCCESS` and `DC_STATUS_DONE`, which are not failures.
+        init?(status: dc_status_t) {
+            switch status {
+            case DC_STATUS_SUCCESS, DC_STATUS_DONE: return nil
+            case DC_STATUS_UNSUPPORTED: self = .unsupported
+            case DC_STATUS_INVALIDARGS: self = .invalidArguments
+            case DC_STATUS_NOMEMORY: self = .outOfMemory
+            case DC_STATUS_NODEVICE: self = .noDevice
+            case DC_STATUS_NOACCESS: self = .noAccess
+            case DC_STATUS_IO: self = .io
+            case DC_STATUS_TIMEOUT: self = .timeout
+            case DC_STATUS_PROTOCOL: self = .protocolError
+            case DC_STATUS_DATAFORMAT: self = .dataFormat
+            case DC_STATUS_CANCELLED: self = .cancelled
+            default: self = .other(status.rawValue)
+            }
+        }
+    }
+
     // MARK: - Device Opening
 
     /// Opens a BLE connection to a dive computer via libdivecomputer.
     ///
     /// The caller must have already injected a BLE manager via `setBLEManager()`
     /// and ensured the peripheral is connected at the CoreBluetooth level.
+    /// Blocks while the connection is set up; call off the main thread.
     ///
-    /// - Returns: An allocated `device_data_t` pointer on success, or `nil` on failure.
-    ///   The caller is responsible for eventually closing and deallocating it.
+    /// The returned pointer is not `Sendable`. Open, download with
+    /// `dc_device_foreach`, and close from the same task, and do not replace
+    /// the BLE manager until the device is closed.
+    ///
+    /// - Returns: An allocated `device_data_t`. Release it with `closeDevice(_:)`.
+    /// - Throws: `DeviceError` describing why the device could not be opened.
     public static func openDevice(
         name: String,
         deviceAddress: String,
         family: dc_family_t,
         model: UInt32
-    ) -> UnsafeMutablePointer<device_data_t>? {
+    ) throws -> UnsafeMutablePointer<device_data_t> {
         var deviceData: UnsafeMutablePointer<device_data_t>?
 
         let status = open_ble_device_with_identification(
@@ -242,10 +299,29 @@ public enum DeviceConfiguration {
         )
 
         guard status == DC_STATUS_SUCCESS, let data = deviceData else {
-            return nil
+            // The C function sets the output on every success, so the
+            // fallback only guards against that contract being broken.
+            throw DeviceError(status: status) ?? .other(status.rawValue)
         }
 
         return data
+    }
+
+    /// Closes and frees a device returned by `openDevice`, including its BLE
+    /// stream.
+    ///
+    /// Blocks: some drivers exchange a shutdown command with the device over
+    /// BLE. Call off the main thread, and before disconnecting the peripheral
+    /// at the CoreBluetooth level. Must not run while the device is in use
+    /// elsewhere — for example during `dc_device_foreach` on another thread.
+    /// Everything is freed whatever the result, and `device` must not be
+    /// used — or closed again — afterwards.
+    ///
+    /// - Returns: `nil` if the driver closed cleanly, otherwise why its
+    ///   shutdown failed.
+    @discardableResult
+    public static func closeDevice(_ device: UnsafeMutablePointer<device_data_t>) -> DeviceError? {
+        DeviceError(status: close_ble_device(device))
     }
 
     // MARK: - Parser Context

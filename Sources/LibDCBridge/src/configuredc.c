@@ -32,7 +32,7 @@ static dc_status_t ble_stream_close         (dc_iostream_t *iostream);
  * Build custom vtable
  *------------------------------------------------------------------*/
 static const dc_iostream_vtable_t ble_iostream_vtable = {
-    .size          = sizeof(dc_iostream_vtable_t),
+    .size          = sizeof(ble_stream_t),
     .set_timeout   = ble_stream_set_timeout,
     .set_break     = NULL,
     .set_dtr       = NULL,
@@ -55,18 +55,13 @@ static const dc_iostream_vtable_t ble_iostream_vtable = {
  *------------------------------------------------------------------*/
 static dc_status_t ble_iostream_create(dc_iostream_t **out, dc_context_t *context, ble_object_t *bleobj)
 {
-    ble_stream_t *stream = (ble_stream_t *) malloc(sizeof(ble_stream_t));
+    // Allocated through libdivecomputer because dc_iostream_close frees it
+    // with dc_iostream_deallocate after calling ble_stream_close.
+    ble_stream_t *stream = (ble_stream_t *) dc_iostream_allocate(context, &ble_iostream_vtable, DC_TRANSPORT_BLE);
     if (!stream) {
-        if (context) {
-            printf("ble_iostream_create: no memory\n");
-        }
         return DC_STATUS_NOMEMORY;
     }
-    memset(stream, 0, sizeof(*stream));
 
-    stream->base.vtable = &ble_iostream_vtable;
-    stream->base.context = context;
-    stream->base.transport = DC_TRANSPORT_BLE;
     stream->ble_object = bleobj;
 
     *out = (dc_iostream_t *)stream;
@@ -130,14 +125,14 @@ static dc_status_t ble_stream_sleep(dc_iostream_t *iostream, unsigned int millis
 }
 
 /*--------------------------------------------------------------------
- * Closes the BLE stream and frees resources
+ * Closes the BLE stream and frees the BLE object. The stream itself is
+ * freed by dc_iostream_close once this returns.
  *------------------------------------------------------------------*/
 static dc_status_t ble_stream_close(dc_iostream_t *iostream)
 {
     ble_stream_t *s = (ble_stream_t *) iostream;
     dc_status_t rc = ble_close(s->ble_object);
     freeBLEObject(s->ble_object);
-    free(s);
     return rc;
 }
 
@@ -147,6 +142,12 @@ static dc_status_t ble_stream_close(dc_iostream_t *iostream)
 dc_status_t ble_packet_open(dc_iostream_t **iostream, dc_context_t *context, const char *devaddr, void *userdata) {
     // Retained for C bridge compatibility (no-op after injection refactor)
     initializeBLEManager();
+
+    // Without a manager createBLEObject fails too, but that is a missing
+    // setBLEManager call, not an allocation failure.
+    if (!ble_manager_is_set()) {
+        return DC_STATUS_INVALIDARGS;
+    }
 
     // Create a BLE object
     ble_object_t *io = createBLEObject();
@@ -166,6 +167,7 @@ dc_status_t ble_packet_open(dc_iostream_t **iostream, dc_context_t *context, con
     dc_status_t status = ble_iostream_create(iostream, context, io);
     if (status != DC_STATUS_SUCCESS) {
         printf("ble_packet_open: Failed to create iostream\n");
+        ble_close(io);
         freeBLEObject(io);
         return status;
     }
@@ -233,11 +235,33 @@ static void ble_device_event_cb(dc_device_t *device, dc_event_type_t event, cons
 }
 
 /*--------------------------------------------------------------------
- * Closes and frees resources associated with a device_data structure
+ * Closes and frees resources associated with a device_data structure,
+ * leaving the structure itself allocated with its owning pointers NULL.
+ * Other fields keep their values; open_ble_device clears them before
+ * reusing the structure. Closes in dependency
+ * order: the device (which may still send a shutdown command and holds
+ * `data` as its event context), then the stream it talks through, then
+ * the allocations `data` owns, then the context everything was created in.
+ * Returns the first failure from closing the device or the stream;
+ * everything is freed regardless.
  *------------------------------------------------------------------*/
-static void close_device_data(device_data_t *data) {
-    if (!data) return;
-            
+static dc_status_t close_device_data(device_data_t *data) {
+    dc_status_t rc = DC_STATUS_SUCCESS;
+
+    if (!data) return DC_STATUS_SUCCESS;
+
+    if (data->device) {
+        rc = dc_device_close(data->device);
+        data->device = NULL;
+    }
+    if (data->iostream) {
+        dc_status_t stream_rc = dc_iostream_close(data->iostream);
+        if (rc == DC_STATUS_SUCCESS) {
+            rc = stream_rc;
+        }
+        data->iostream = NULL;
+    }
+
     if (data->fingerprint) {
         free(data->fingerprint);
         data->fingerprint = NULL;
@@ -253,19 +277,27 @@ static void close_device_data(device_data_t *data) {
         free((void*)data->model);
         data->model = NULL;
     }
-    
-    if (data->device) {
-        dc_device_close(data->device);
-        data->device = NULL;
-    }
-    if (data->iostream) {
-        dc_iostream_close(data->iostream);
-        data->iostream = NULL;
-    }
+
     if (data->context) {
         dc_context_free(data->context);
         data->context = NULL;
     }
+
+    return rc;
+}
+
+/*--------------------------------------------------------------------
+ * Closes a device opened by open_ble_device_with_identification and
+ * frees it
+ *------------------------------------------------------------------*/
+dc_status_t close_ble_device(device_data_t *data) {
+    if (!data) {
+        return DC_STATUS_INVALIDARGS;
+    }
+
+    dc_status_t rc = close_device_data(data);
+    free(data);
+    return rc;
 }
 
 /*--------------------------------------------------------------------
@@ -603,27 +635,36 @@ dc_status_t open_ble_device_with_identification(device_data_t **out_data,
     const char *name, const char *address,
     dc_family_t stored_family, unsigned int stored_model)
 {
+    if (!out_data || !name || !address) {
+        return DC_STATUS_INVALIDARGS;
+    }
+    *out_data = NULL;
+
     device_data_t *data = (device_data_t*)calloc(1, sizeof(device_data_t));
     if (!data) return DC_STATUS_NOMEMORY;
     
     dc_family_t family;
     unsigned int model;
     dc_status_t rc;
+    dc_status_t stored_rc = DC_STATUS_SUCCESS;
     
-    // Try stored configuration first if provided
-    if (stored_family != DC_FAMILY_NULL && stored_model != 0) {
-        rc = open_ble_device(data, address, stored_family, stored_model);
-        if (rc == DC_STATUS_SUCCESS) {
+    // Try stored configuration first if provided. Model 0 is a valid model
+    // number for several families, so only the family marks it as absent.
+    if (stored_family != DC_FAMILY_NULL) {
+        stored_rc = open_ble_device(data, address, stored_family, stored_model);
+        if (stored_rc == DC_STATUS_SUCCESS) {
             *out_data = data;
             return DC_STATUS_SUCCESS;
         }
     }
     
-    // Fall back to identification if stored config failed or wasn't provided
+    // Fall back to identification if stored config failed or wasn't provided.
+    // If the name is not recognised the fallback cannot start, so the stored
+    // attempt's failure, if there was one, is the cause to report.
     rc = get_device_info_from_name(name, &family, &model);
     if (rc != DC_STATUS_SUCCESS) {
         free(data);
-        return rc;
+        return stored_rc != DC_STATUS_SUCCESS ? stored_rc : rc;
     }
     
     rc = open_ble_device(data, address, family, model);

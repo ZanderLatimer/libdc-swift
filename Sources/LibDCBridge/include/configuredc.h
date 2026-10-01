@@ -111,17 +111,37 @@ dc_status_t open_ble_device(device_data_t *data, const char *devaddr,
     dc_family_t family, unsigned int model);
 
 /**
- * Opens a BLE device with automatic identification
- * @param out_data: Output parameter for device data
+ * Opens a BLE device with automatic identification. Tries the stored
+ * family and model first, if given, then identifies the device by name.
+ * Blocks; must be called off the main thread.
+ * @param out_data: Output parameter for device data; NULL on failure.
+ *                  Release with close_ble_device.
  * @param name: Device name
  * @param address: BLE device address
  * @param stored_family: Optional stored family (DC_FAMILY_NULL if none)
- * @param stored_model: Optional stored model (0 if none)
- * @return DC_STATUS_SUCCESS on success
+ * @param stored_model: Stored model; ignored when stored_family is
+ *                      DC_FAMILY_NULL (0 is a valid model number)
+ * @return DC_STATUS_SUCCESS on success. On failure, the stored attempt's
+ *         status if the name could not be identified, otherwise the status
+ *         of the last attempt.
  */
 dc_status_t open_ble_device_with_identification(device_data_t **out_data, 
     const char *name, const char *address,
     dc_family_t stored_family, unsigned int stored_model);
+
+/**
+ * Closes a device opened by open_ble_device_with_identification and frees it,
+ * including its BLE stream, context and every allocation it owns.
+ * Blocks: some drivers exchange a shutdown command with the device, so this
+ * must be called off the main thread, before the BLE connection is dropped.
+ * Must not run while another thread is using the device (for example inside
+ * dc_device_foreach), and the BLE manager must not be replaced with
+ * setBLEManager while the device is open.
+ * @param data: Device to close; invalid after this call whatever the result
+ * @return DC_STATUS_SUCCESS, the driver's status if the shutdown exchange
+ *         failed, or DC_STATUS_INVALIDARGS for a NULL pointer
+ */
+dc_status_t close_ble_device(device_data_t *data);
 
 /*--------------------------------------------------------------------
  * Parser Functions

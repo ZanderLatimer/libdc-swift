@@ -17,6 +17,10 @@ void setBLEManager(id<CoreBluetoothManagerProtocol> manager) {
     bleManager = manager;
 }
 
+bool ble_manager_is_set(void) {
+    return bleManager != nil;
+}
+
 void initializeBLEManager(void) {
     // No-op: manager is now injected via setBLEManager().
     // Kept for C bridge compatibility (called by configuredc.c).

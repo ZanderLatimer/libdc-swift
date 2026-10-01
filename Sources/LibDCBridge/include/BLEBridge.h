@@ -68,6 +68,7 @@ dc_status_t ble_close(ble_object_t *io);
 
 // BLE setup functions
 void initializeBLEManager(void);
+bool ble_manager_is_set(void);  // whether setBLEManager has injected a manager
 bool connectToBLEDevice(ble_object_t *io, const char *deviceAddress);
 bool discoverServices(ble_object_t *io);
 bool enableNotifications(ble_object_t *io);
