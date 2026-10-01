@@ -8,7 +8,7 @@ public enum DeviceConfiguration {
     // MARK: - Device Family
 
     /// Represents the family of dive computers that support BLE communication.
-    public enum DeviceFamily: String, Codable, CaseIterable {
+    public enum DeviceFamily: String, Codable, CaseIterable, Sendable {
         case suuntoEonSteel
         case shearwaterPetrel
         case hwOstc3
@@ -68,7 +68,7 @@ public enum DeviceConfiguration {
 
     // MARK: - Supported Models
 
-    public struct ComputerModel: Identifiable, Hashable {
+    public struct ComputerModel: Identifiable, Hashable, Sendable {
         public let id = UUID()
         public let name: String
         public let family: DeviceFamily

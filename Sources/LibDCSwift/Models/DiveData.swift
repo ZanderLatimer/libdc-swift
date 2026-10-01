@@ -2,7 +2,7 @@ import Foundation
 import Clibdivecomputer
 import LibDCBridge
 
-public enum DiveEvent: Hashable {
+public enum DiveEvent: Hashable, Sendable {
     case ascent
     case violation
     case decoStop
@@ -30,7 +30,7 @@ public enum DiveEvent: Hashable {
     
 }
 
-public struct DiveProfilePoint {
+public struct DiveProfilePoint: Sendable {
     public let time: TimeInterval
     public let depth: Double
     public let temperature: Double?
@@ -97,7 +97,7 @@ public struct DiveProfilePoint {
     }
 }
 
-public struct GasMix {
+public struct GasMix: Sendable {
     public let helium: Double
     public let oxygen: Double
     public let nitrogen: Double
@@ -111,7 +111,7 @@ public struct GasMix {
     }
 }
 
-public struct DiveData: Identifiable {
+public struct DiveData: Identifiable, Sendable {
     public let id = UUID()
     public var number: Int  // Mutable to allow renumbering after download (oldest = 1)
     public let datetime: Date
@@ -162,7 +162,7 @@ public struct DiveData: Identifiable {
     // Decompression data
     public var decoStop: DecoStop?
     
-    public struct Tank {
+    public struct Tank: Sendable {
         public var volume: Double
         public var workingPressure: Double
         public var beginPressure: Double
@@ -170,7 +170,7 @@ public struct DiveData: Identifiable {
         public var gasMix: Int
         public var usage: Usage
         
-        public enum Usage {
+        public enum Usage: Sendable {
             case none
             case oxygen
             case diluent
@@ -187,7 +187,7 @@ public struct DiveData: Identifiable {
         }
     }
     
-    public struct DecoStop {
+    public struct DecoStop: Sendable {
         public var depth: Double
         public var time: TimeInterval
         public var type: Int
@@ -199,7 +199,7 @@ public struct DiveData: Identifiable {
         }
     }
     
-    public struct Location {
+    public struct Location: Sendable {
         public var latitude: Double
         public var longitude: Double
         public var altitude: Double?
@@ -211,7 +211,7 @@ public struct DiveData: Identifiable {
         }
     }
     
-    public enum DiveMode {
+    public enum DiveMode: Sendable {
         case freedive
         case gauge
         case openCircuit
@@ -229,13 +229,13 @@ public struct DiveData: Identifiable {
         }
     }
     
-    public struct DecoModel {
+    public struct DecoModel: Sendable {
         public var type: DecoType
         public var conservatism: Int
         public var gfLow: UInt32?
         public var gfHigh: UInt32?
         
-        public enum DecoType {
+        public enum DecoType: Sendable {
             case none
             case buhlmann
             case vpm

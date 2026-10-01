@@ -2,7 +2,7 @@ import Foundation
 import Clibdivecomputer
 import LibDCBridge
 
-public struct SampleData {
+public struct SampleData: Sendable {
     // Basic dive data
     var time: TimeInterval = 0          // Time in seconds
     var depth: Double = 0               // Depth in meters
@@ -58,13 +58,13 @@ public struct SampleData {
     // Decompression data
     var deco: DecoData?
     
-    public struct Event {
+    public struct Event: Sendable {
         let type: parser_sample_event_t  // Event type from libdivecomputer
         let value: UInt32               // Event specific value
         let flags: UInt32               // Event flags (begin/end)
     }
     
-    public struct DecoData {
+    public struct DecoData: Sendable {
         var type: dc_deco_type_t        // Type of deco stop
         var depth: Double               // Stop depth in meters
         var time: UInt32                // Stop time in seconds
