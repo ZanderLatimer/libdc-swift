@@ -74,6 +74,14 @@ public enum DeviceConfiguration {
         public let family: DeviceFamily
         public let modelID: UInt32
         
+        /// Creates a model description. `id` is generated; equality and
+        /// hashing use only `family` and `modelID`.
+        public init(name: String, family: DeviceFamily, modelID: UInt32) {
+            self.name = name
+            self.family = family
+            self.modelID = modelID
+        }
+        
         public static func == (lhs: ComputerModel, rhs: ComputerModel) -> Bool {
             lhs.family == rhs.family && lhs.modelID == rhs.modelID
         }
