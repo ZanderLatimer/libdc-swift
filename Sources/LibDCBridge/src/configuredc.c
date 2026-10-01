@@ -24,6 +24,7 @@ static dc_status_t ble_stream_set_timeout   (dc_iostream_t *iostream, int timeou
 static dc_status_t ble_stream_read          (dc_iostream_t *iostream, void *data, size_t size, size_t *actual);
 static dc_status_t ble_stream_write         (dc_iostream_t *iostream, const void *data, size_t size, size_t *actual);
 static dc_status_t ble_stream_ioctl         (dc_iostream_t *iostream, unsigned int request, void *data_, size_t size_);
+static dc_status_t ble_stream_purge         (dc_iostream_t *iostream, dc_direction_t direction);
 static dc_status_t ble_stream_sleep         (dc_iostream_t *iostream, unsigned int milliseconds);
 static dc_status_t ble_stream_close         (dc_iostream_t *iostream);
 
@@ -44,7 +45,7 @@ static const dc_iostream_vtable_t ble_iostream_vtable = {
     .write         = ble_stream_write,
     .ioctl         = ble_stream_ioctl,
     .flush         = NULL,
-    .purge         = NULL,
+    .purge         = ble_stream_purge,
     .sleep         = ble_stream_sleep,
     .close         = ble_stream_close,
 };
@@ -108,6 +109,15 @@ static dc_status_t ble_stream_ioctl(dc_iostream_t *iostream, unsigned int reques
 {
     ble_stream_t *s = (ble_stream_t *) iostream;
     return ble_ioctl(s->ble_object, request, data_, size_);
+}
+
+/*--------------------------------------------------------------------
+ * Discards received data that has not yet been read
+ *------------------------------------------------------------------*/
+static dc_status_t ble_stream_purge(dc_iostream_t *iostream, dc_direction_t direction)
+{
+    ble_stream_t *s = (ble_stream_t *) iostream;
+    return ble_purge(s->ble_object, direction);
 }
 
 /*--------------------------------------------------------------------

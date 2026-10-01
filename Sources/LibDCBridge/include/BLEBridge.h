@@ -40,8 +40,17 @@ static inline uint32_t array_uint32_be(const unsigned char array[]) {
 }
 
 // BLE object
+//
+// One per connection. `pending` holds the unread tail of a notification that
+// was larger than the buffer `ble_read` was asked to fill; it is handed out on
+// later reads before the manager is asked for more. Owned by this object:
+// allocated by `ble_read`, freed once consumed or by `ble_purge`, `ble_close`
+// or `freeBLEObject`. Accessed only from the single thread driving the device.
 typedef struct ble_object {
     void* manager;
+    unsigned char *pending;         // NULL when nothing is kept
+    size_t pending_length;          // total bytes in `pending`
+    size_t pending_offset;          // bytes of `pending` already returned
 } ble_object_t;
 
 // BLE object functions
@@ -53,6 +62,7 @@ dc_status_t ble_set_timeout(ble_object_t *io, int timeout);
 dc_status_t ble_ioctl(ble_object_t *io, unsigned int request, void *data, size_t size);
 dc_status_t ble_sleep(ble_object_t *io, unsigned int milliseconds);
 dc_status_t ble_read(ble_object_t *io, void *data, size_t size, size_t *actual);
+dc_status_t ble_purge(ble_object_t *io, dc_direction_t direction);
 dc_status_t ble_write(ble_object_t *io, const void *data, size_t size, size_t *actual);
 dc_status_t ble_close(ble_object_t *io);
 
