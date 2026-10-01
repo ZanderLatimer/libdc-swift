@@ -105,12 +105,22 @@ public class GenericParser {
     }
     
     /// Wrapper class for collecting sample data during parsing
-    private class SampleDataWrapper {
+    class SampleDataWrapper {
         /// The collected sample data
         var data = SampleData()
         
-        /// Adds a new profile point from current sample data
-        func addProfilePoint() {
+        /// Whether a time reading has opened a sample that has not yet been
+        /// written out as a profile point.
+        private var hasPendingSample = false
+
+        /// Events for the sample being collected, attached to its point when
+        /// it is written out. Events that arrive before the first time
+        /// reading belong to the first sample.
+        private var pendingEvents: [DiveEvent] = []
+
+        /// Writes out the sample collected so far as a profile point, with
+        /// its pending events
+        private func addProfilePoint() {
             // Extract deco data
             let ndl = data.deco?.type == DC_DECO_NDL ? data.deco?.time : nil
             let decoStop = data.deco?.type == DC_DECO_DECOSTOP ? data.deco?.depth : nil
@@ -123,6 +133,7 @@ public class GenericParser {
                 temperature: data.temperature,
                 pressure: data.pressure.last?.value,
                 po2: data.ppo2.last?.value,
+                events: pendingEvents,
                 ndl: ndl,
                 decoStop: decoStop,
                 decoTime: decoTime,
@@ -135,6 +146,7 @@ public class GenericParser {
                 setpoint: data.setpoint
             )
             data.profile.append(point)
+            pendingEvents.removeAll()
             
             // Update maximum time
             data.maxTime = max(data.maxTime, data.time)
@@ -161,6 +173,88 @@ public class GenericParser {
         /// - Parameter model: Decompression model information
         func setDecoModel(_ model: dc_decomodel_t) {
             data.decoModel = GenericParser.convertDecoModel(model)
+        }
+
+        /// Records one reading delivered by `dc_parser_samples_foreach`.
+        ///
+        /// libdivecomputer sends a time reading first for each sample, then
+        /// that sample's other readings and events. A sample is therefore
+        /// written out when the next time reading arrives, and the last one
+        /// by `finish()`. Readings a sample does not repeat carry forward from
+        /// the previous sample.
+        /// - Parameters:
+        ///   - type: The kind of reading
+        ///   - value: The reading; only the member matching `type` is valid
+        func handle(_ type: dc_sample_type_t, _ value: dc_sample_value_t) {
+            switch type {
+            case DC_SAMPLE_TIME:
+                if hasPendingSample {
+                    addProfilePoint()
+                }
+                data.time = TimeInterval(value.time) / 1000.0
+                hasPendingSample = true
+
+            case DC_SAMPLE_DEPTH:
+                data.depth = value.depth
+                data.maxDepth = max(data.maxDepth, value.depth)
+
+            case DC_SAMPLE_PRESSURE:
+                data.pressure.append((
+                    tank: Int(value.pressure.tank),
+                    value: value.pressure.value
+                ))
+
+            case DC_SAMPLE_TEMPERATURE:
+                data.temperature = value.temperature
+
+            case DC_SAMPLE_EVENT:
+                if let event = GenericParser.convertEvent(value.event.type) {
+                    pendingEvents.append(event)
+                }
+
+            case DC_SAMPLE_RBT:
+                data.rbt = value.rbt
+
+            case DC_SAMPLE_HEARTBEAT:
+                data.heartbeat = value.heartbeat
+
+            case DC_SAMPLE_BEARING:
+                data.bearing = value.bearing
+
+            case DC_SAMPLE_SETPOINT:
+                data.setpoint = value.setpoint
+
+            case DC_SAMPLE_PPO2:
+                data.ppo2.append((
+                    sensor: value.ppo2.sensor,
+                    value: value.ppo2.value
+                ))
+
+            case DC_SAMPLE_CNS:
+                data.cns = value.cns * 100.0  // Convert to percentage
+
+            case DC_SAMPLE_DECO:
+                data.deco = SampleData.DecoData(
+                    type: dc_deco_type_t(rawValue: value.deco.type),
+                    depth: value.deco.depth,
+                    time: value.deco.time,
+                    tts: value.deco.tts
+                )
+
+            case DC_SAMPLE_GASMIX:
+                data.gasmix = Int(value.gasmix)
+
+            default:
+                break
+            }
+        }
+
+        /// Writes out the sample still being collected once the last reading
+        /// has been delivered. Calling it again has no effect.
+        func finish() {
+            guard hasPendingSample else { return }
+            addProfilePoint()
+            hasPendingSample = false
         }
 
         /// Calculates time-weighted average depth from profile data
@@ -238,113 +332,7 @@ public class GenericParser {
                   let value = valuePtr?.pointee else { return }
             
             let wrapper = Unmanaged<SampleDataWrapper>.fromOpaque(userData).takeUnretainedValue()
-            
-            switch type {
-            case DC_SAMPLE_TIME:
-                wrapper.data.time = TimeInterval(value.time) / 1000.0
-                wrapper.addProfilePoint()
-                
-            case DC_SAMPLE_DEPTH:
-                wrapper.data.depth = value.depth
-                wrapper.data.maxDepth = max(wrapper.data.maxDepth, value.depth)
-                
-            case DC_SAMPLE_PRESSURE:
-                wrapper.data.pressure.append((
-                    tank: Int(value.pressure.tank),
-                    value: value.pressure.value
-                ))
-                
-            case DC_SAMPLE_TEMPERATURE:
-                wrapper.data.temperature = value.temperature
-                
-            case DC_SAMPLE_EVENT:
-                let eventType = value.event.type
-                var events: [DiveEvent] = []
-                
-                switch eventType {
-                case SAMPLE_EVENT_ASCENT.rawValue:
-                    events.append(.ascent)
-                case SAMPLE_EVENT_VIOLATION.rawValue:
-                    events.append(.violation)
-                case SAMPLE_EVENT_DECOSTOP.rawValue:
-                    events.append(.decoStop)
-                case SAMPLE_EVENT_GASCHANGE.rawValue:
-                    events.append(.gasChange)
-                case SAMPLE_EVENT_BOOKMARK.rawValue:
-                    events.append(.bookmark)
-                case SAMPLE_EVENT_SAFETYSTOP.rawValue:
-                    events.append(.safetyStop(mandatory: false))
-                case SAMPLE_EVENT_SAFETYSTOP_MANDATORY.rawValue:
-                    events.append(.safetyStop(mandatory: true))
-                case SAMPLE_EVENT_CEILING.rawValue:
-                    events.append(.ceiling)
-                case SAMPLE_EVENT_DEEPSTOP.rawValue:
-                    events.append(.deepStop)
-                default:
-                    break
-                }
-                
-                // Add the events to the current point with all available data
-                let ndl = wrapper.data.deco?.type == DC_DECO_NDL ? wrapper.data.deco?.time : nil
-                let decoStop = wrapper.data.deco?.type == DC_DECO_DECOSTOP ? wrapper.data.deco?.depth : nil
-                let decoTime = wrapper.data.deco?.type == DC_DECO_DECOSTOP ? wrapper.data.deco?.time : nil
-                let tts = wrapper.data.deco?.tts
-
-                let point = DiveProfilePoint(
-                    time: wrapper.data.time,
-                    depth: wrapper.data.depth,
-                    temperature: wrapper.data.temperature,
-                    pressure: wrapper.data.pressure.last?.value,
-                    po2: wrapper.data.ppo2.last?.value,
-                    events: events,
-                    ndl: ndl,
-                    decoStop: decoStop,
-                    decoTime: decoTime,
-                    tts: tts,
-                    currentGas: wrapper.data.gasmix,
-                    cns: wrapper.data.cns,
-                    rbt: wrapper.data.rbt,
-                    heartbeat: wrapper.data.heartbeat,
-                    bearing: wrapper.data.bearing,
-                    setpoint: wrapper.data.setpoint
-                )
-                wrapper.data.profile.append(point)
-                
-            case DC_SAMPLE_RBT:
-                wrapper.data.rbt = value.rbt
-                
-            case DC_SAMPLE_HEARTBEAT:
-                wrapper.data.heartbeat = value.heartbeat
-                
-            case DC_SAMPLE_BEARING:
-                wrapper.data.bearing = value.bearing
-                
-            case DC_SAMPLE_SETPOINT:
-                wrapper.data.setpoint = value.setpoint
-                
-            case DC_SAMPLE_PPO2:
-                wrapper.data.ppo2.append((
-                    sensor: value.ppo2.sensor,
-                    value: value.ppo2.value
-                ))
-                
-            case DC_SAMPLE_CNS:
-                wrapper.data.cns = value.cns * 100.0  // Convert to percentage
-                
-            case DC_SAMPLE_DECO:
-                wrapper.data.deco = SampleData.DecoData(
-                    type: dc_deco_type_t(rawValue: value.deco.type),
-                    depth: value.deco.depth,
-                    time: value.deco.time,
-                    tts: value.deco.tts
-                )
-                
-            case DC_SAMPLE_GASMIX:
-                wrapper.data.gasmix = Int(value.gasmix)
-                
-            default:
-                break
-            }
+            wrapper.handle(type, value)
         }
         
         let samplesStatus = dc_parser_samples_foreach(parser, sampleCallback, wrapperPtr)
@@ -353,6 +341,8 @@ public class GenericParser {
             Unmanaged<SampleDataWrapper>.fromOpaque(wrapperPtr).release()
             throw ParserError.sampleProcessingFailed(samplesStatus)
         }
+        
+        wrapper.finish()
         
         // Get gas mix information
         if let gasmixCount: UInt32 = getField(parser, type: DC_FIELD_GASMIX_COUNT) {
@@ -486,6 +476,34 @@ public class GenericParser {
         )
     }
     
+    /// Maps a libdivecomputer `SAMPLE_EVENT_*` value to a `DiveEvent`.
+    /// - Parameter type: The event's `type` field
+    /// - Returns: The matching event, or nil for event types not represented
+    private static func convertEvent(_ type: UInt32) -> DiveEvent? {
+        switch type {
+        case SAMPLE_EVENT_ASCENT.rawValue:
+            return .ascent
+        case SAMPLE_EVENT_VIOLATION.rawValue:
+            return .violation
+        case SAMPLE_EVENT_DECOSTOP.rawValue:
+            return .decoStop
+        case SAMPLE_EVENT_GASCHANGE.rawValue:
+            return .gasChange
+        case SAMPLE_EVENT_BOOKMARK.rawValue:
+            return .bookmark
+        case SAMPLE_EVENT_SAFETYSTOP.rawValue:
+            return .safetyStop(mandatory: false)
+        case SAMPLE_EVENT_SAFETYSTOP_MANDATORY.rawValue:
+            return .safetyStop(mandatory: true)
+        case SAMPLE_EVENT_CEILING.rawValue:
+            return .ceiling
+        case SAMPLE_EVENT_DEEPSTOP.rawValue:
+            return .deepStop
+        default:
+            return nil
+        }
+    }
+
     private static func convertTank(_ tank: dc_tank_t) -> DiveData.Tank {
         return DiveData.Tank(
             volume: tank.volume,
