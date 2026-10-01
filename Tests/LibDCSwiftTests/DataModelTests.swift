@@ -165,8 +165,8 @@ final class DiveProfilePointTests: XCTestCase {
 // MARK: - SampleData Tests
 
 /// Intent: SampleData is the mutable scratch pad used during parsing.
-/// Its defaults must be sensible: zero depth, infinite temp bounds (so the
-/// first real reading becomes the min/max), empty collections.
+/// Its defaults must be sensible: zero depth, temperature summaries unknown
+/// until a reading arrives, empty collections.
 
 final class SampleDataTests: XCTestCase {
 
@@ -175,10 +175,12 @@ final class SampleDataTests: XCTestCase {
         XCTAssertEqual(data.depth, 0)
         XCTAssertEqual(data.time, 0)
         XCTAssertEqual(data.maxDepth, 0)
-        XCTAssertEqual(data.tempMinimum, Double.infinity,
-            "tempMinimum should start at +infinity so any real reading becomes the new minimum")
-        XCTAssertEqual(data.tempMaximum, -Double.infinity,
-            "tempMaximum should start at -infinity so any real reading becomes the new maximum")
+        XCTAssertNil(data.tempMinimum,
+            "tempMinimum must be unknown until a reading arrives, never a placeholder value")
+        XCTAssertNil(data.tempMaximum,
+            "tempMaximum must be unknown until a reading arrives, never a placeholder value")
+        XCTAssertNil(data.tempSurface,
+            "tempSurface must be unknown until a reading arrives; 0 °C is a real reading")
         XCTAssertTrue(data.profile.isEmpty)
         XCTAssertTrue(data.gasMixes.isEmpty)
         XCTAssertTrue(data.pressure.isEmpty)
@@ -234,7 +236,6 @@ private func makeDiveData(
         maxDepth: maxDepth,
         avgDepth: avgDepth,
         divetime: divetime,
-        temperature: 22.0,
         profile: [],
         tankPressure: [],
         gasMix: nil,

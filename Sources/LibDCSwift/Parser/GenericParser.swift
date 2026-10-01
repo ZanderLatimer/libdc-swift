@@ -153,11 +153,11 @@ public class GenericParser {
             
             // Track temperature ranges
             if let temp = data.temperature {
-                data.tempMinimum = min(data.tempMinimum, temp)
-                data.tempMaximum = max(data.tempMaximum, temp)
+                data.tempMinimum = min(data.tempMinimum ?? temp, temp)
+                data.tempMaximum = max(data.tempMaximum ?? temp, temp)
                 data.lastTemperature = temp
-                // Store surface temperature if not set
-                if data.tempSurface == 0 {
+                // The first reading stands in for the surface temperature
+                if data.tempSurface == nil {
                     data.tempSurface = temp
                 }
             }
@@ -444,7 +444,6 @@ public class GenericParser {
             maxDepth: wrapper.data.maxDepth,
             avgDepth: wrapper.calculateAverageDepth(),
             divetime: wrapper.data.maxTime,
-            temperature: wrapper.data.tempMinimum,
             profile: wrapper.data.profile,
             tankPressure: wrapper.data.pressure.map { $0.value },
             gasMix: wrapper.data.gasmix,

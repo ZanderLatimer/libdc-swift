@@ -13,10 +13,10 @@ public struct SampleData: Sendable {
     var lastTemperature: Double = 0    // Last recorded temperature
     var maxTime: TimeInterval = 0  // Track the maximum time
     
-    // Temperature tracking
-    var tempSurface: Double = 0        // Surface temperature
-    var tempMinimum: Double = Double.infinity  // Minimum temperature
-    var tempMaximum: Double = -Double.infinity // Maximum temperature
+    // Temperature tracking; nil until a reading or summary field supplies one
+    var tempSurface: Double?           // Surface temperature
+    var tempMinimum: Double?           // Minimum temperature
+    var tempMaximum: Double?           // Maximum temperature
     
     // Tank pressure data
     var pressure: [(tank: Int, value: Double)] = []  // Tank pressure readings

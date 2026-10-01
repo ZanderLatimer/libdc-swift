@@ -120,7 +120,6 @@ public struct DiveData: Identifiable, Sendable {
     public var maxDepth: Double
     public var avgDepth: Double
     public var divetime: TimeInterval
-    public var temperature: Double
     
     // Profile data
     public var profile: [DiveProfilePoint] 
@@ -285,7 +284,6 @@ public struct DiveData: Identifiable, Sendable {
         maxDepth: Double,
         avgDepth: Double,
         divetime: TimeInterval,
-        temperature: Double,
         profile: [DiveProfilePoint],
         tankPressure: [Double],
         gasMix: Int?,
@@ -314,7 +312,6 @@ public struct DiveData: Identifiable, Sendable {
         self.maxDepth = maxDepth
         self.avgDepth = avgDepth
         self.divetime = divetime
-        self.temperature = temperature
         self.profile = profile
         self.tankPressure = tankPressure
         self.gasMix = gasMix

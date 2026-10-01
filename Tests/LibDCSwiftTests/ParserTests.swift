@@ -416,6 +416,64 @@ final class ProfileGroupingTests: XCTestCase {
         XCTAssertEqual(wrapper.data.maxTime, 20)
     }
 
+    /// Intent: Gauge and freedive computers can record no temperature at all.
+    /// Diver must be able to tell "no data" from a reading — never shown as
+    /// infinity or as 0 °C.
+    func testNoTemperatureReadingsLeaveTheSummaryUnknown() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 2)
+        feedSample(wrapper, time: 10, depth: 5)
+        wrapper.finish()
+
+        XCTAssertNil(wrapper.data.tempMinimum)
+        XCTAssertNil(wrapper.data.tempMaximum)
+        XCTAssertNil(wrapper.data.tempSurface)
+    }
+
+    /// Intent: When the computer reports no surface temperature of its own,
+    /// the first reading of the dive stands in for it.
+    func testSurfaceTemperatureIsTheFirstReading() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 1)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(24))
+        feedSample(wrapper, time: 10, depth: 8)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(22))
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.data.tempSurface, 24)
+    }
+
+    /// Intent: 0 °C is a real water temperature on an ice dive. It must be
+    /// kept as the surface temperature, not mistaken for "not set yet" and
+    /// overwritten by the next reading.
+    func testFirstReadingOfZeroIsKeptAsSurfaceTemperature() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 1)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(0))
+        feedSample(wrapper, time: 10, depth: 8)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(1))
+        feedSample(wrapper, time: 20, depth: 12)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(2))
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.data.tempSurface, 0)
+        XCTAssertEqual(wrapper.data.tempMinimum, 0)
+        XCTAssertEqual(wrapper.data.tempMaximum, 2)
+    }
+
+    /// Intent: With a single reading — including a below-zero one in salt
+    /// water — minimum, maximum and surface are all that reading.
+    func testSingleReadingIsMinimumMaximumAndSurface() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 3)
+        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(-1.5))
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.data.tempMinimum, -1.5)
+        XCTAssertEqual(wrapper.data.tempMaximum, -1.5)
+        XCTAssertEqual(wrapper.data.tempSurface, -1.5)
+    }
+
     /// Intent: Average depth is integrated over the profile, so it is only
     /// right if each depth sits at its own time. 0, 10, 10, 0 m at 10 s steps
     /// averages 200 m·s / 30 s.
