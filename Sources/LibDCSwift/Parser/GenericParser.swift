@@ -257,8 +257,11 @@ public class GenericParser {
             hasPendingSample = false
         }
 
-        /// Calculates time-weighted average depth from profile data
-        /// - Returns: Average depth in meters, or 0 if profile is empty
+        /// Calculates time-weighted average depth from profile data. Intervals
+        /// where time does not advance are skipped, since the profile comes
+        /// from untrusted bytes. If no time elapses at all, the plain mean of
+        /// the depths is used.
+        /// - Returns: Average depth in metres, or 0 if profile is empty
         func calculateAverageDepth() -> Double {
             guard data.profile.count >= 2 else {
                 return data.profile.first?.depth ?? 0
@@ -273,13 +276,17 @@ public class GenericParser {
                 let nextPoint = data.profile[i + 1]
 
                 let timeInterval = nextPoint.time - currentPoint.time
+                guard timeInterval > 0 else { continue }
                 let avgDepthSegment = (currentPoint.depth + nextPoint.depth) / 2.0
 
                 weightedSum += avgDepthSegment * timeInterval
                 totalTime += timeInterval
             }
 
-            return totalTime > 0 ? weightedSum / totalTime : 0
+            guard totalTime > 0 else {
+                return data.profile.reduce(0) { $0 + $1.depth } / Double(data.profile.count)
+            }
+            return weightedSum / totalTime
         }
     }
     
@@ -419,6 +426,16 @@ public class GenericParser {
             )
         }
 
+        // Dive summary: prefer the dive computer's own figures, and fall back
+        // to values computed from the profile when the driver does not
+        // report one
+        let deviceDivetime: UInt32? = getField(parser, type: DC_FIELD_DIVETIME)
+        let deviceMaxDepth: Double? = getField(parser, type: DC_FIELD_MAXDEPTH)
+        let deviceAvgDepth: Double? = getField(parser, type: DC_FIELD_AVGDEPTH)
+        let divetime = deviceDivetime.map { TimeInterval($0) } ?? wrapper.data.maxTime
+        let maxDepth = deviceMaxDepth ?? wrapper.data.maxDepth
+        let avgDepth = deviceAvgDepth ?? wrapper.calculateAverageDepth()
+
         // Create date from components
         var dateComponents = DateComponents()
         dateComponents.year = Int(datetime.year)
@@ -441,9 +458,9 @@ public class GenericParser {
         return DiveData(
             number: diveNumber,
             datetime: date,
-            maxDepth: wrapper.data.maxDepth,
-            avgDepth: wrapper.calculateAverageDepth(),
-            divetime: wrapper.data.maxTime,
+            maxDepth: maxDepth,
+            avgDepth: avgDepth,
+            divetime: divetime,
             profile: wrapper.data.profile,
             tankPressure: wrapper.data.pressure.map { $0.value },
             gasMix: wrapper.data.gasmix,

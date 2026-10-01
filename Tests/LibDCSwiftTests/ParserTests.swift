@@ -487,4 +487,79 @@ final class ProfileGroupingTests: XCTestCase {
 
         XCTAssertEqual(wrapper.calculateAverageDepth(), 200.0 / 30.0, accuracy: 0.0001)
     }
+
+    // MARK: - Average depth from unusual profiles
+
+    /// Intent: Average depth falls back to the profile for the two thirds of
+    /// drivers (Shearwater included) that report no average of their own, and
+    /// the profile comes from untrusted bytes. A time that goes backwards must
+    /// not count as negative time. 0, 10, 10, 0 m at 0, 10, 5, 20 s: the
+    /// backward step is skipped, leaving 50 m·s over 10 s and 75 m·s over 15 s.
+    func testAverageDepthSkipsIntervalsWhereTimeGoesBackwards() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 0)
+        feedSample(wrapper, time: 10, depth: 10)
+        feedSample(wrapper, time: 5, depth: 10)
+        feedSample(wrapper, time: 20, depth: 0)
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 125.0 / 25.0, accuracy: 0.0001)
+    }
+
+    /// Intent: However malformed the timestamps, an average depth can never be
+    /// negative. 0, 0, 30 m at 0, 10, 9 s produced about −1.7 m when the
+    /// backward step was counted.
+    func testAverageDepthIsNeverNegative() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 0)
+        feedSample(wrapper, time: 10, depth: 0)
+        feedSample(wrapper, time: 9, depth: 30)
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 0, accuracy: 0.0001)
+    }
+
+    /// Intent: If every sample carries the same time, no time elapses to weight
+    /// by; the plain mean of the depths is the only sensible answer, not 0 m.
+    func testAverageDepthWithNoElapsedTimeIsTheMeanOfTheDepths() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 2)
+        feedSample(wrapper, time: 0, depth: 4)
+        feedSample(wrapper, time: 0, depth: 6)
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 4, accuracy: 0.0001)
+    }
+
+    /// Intent: A repeated time adds a zero-width interval, which must add
+    /// nothing. 0, 10, 20, 20 m at 0, 10, 10, 20 s: 50 m·s over 10 s plus
+    /// 200 m·s over 10 s.
+    func testAverageDepthIgnoresARepeatedTime() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 0)
+        feedSample(wrapper, time: 10, depth: 10)
+        feedSample(wrapper, time: 10, depth: 20)
+        feedSample(wrapper, time: 20, depth: 20)
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 250.0 / 20.0, accuracy: 0.0001)
+    }
+
+    /// Intent: A dive with one sample averages to that sample's depth.
+    func testAverageDepthOfASingleSampleIsItsDepth() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        feedSample(wrapper, time: 0, depth: 4)
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 4)
+    }
+
+    /// Intent: A dive with no samples averages to 0 m, matching its maximum
+    /// depth, rather than failing.
+    func testAverageDepthOfAnEmptyProfileIsZero() {
+        let wrapper = GenericParser.SampleDataWrapper()
+        wrapper.finish()
+
+        XCTAssertEqual(wrapper.calculateAverageDepth(), 0)
+    }
 }
