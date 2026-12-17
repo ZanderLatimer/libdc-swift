@@ -1,6 +1,5 @@
 # macOS
 .DS_Store
-.DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
@@ -9,12 +8,8 @@ Thumbs.db
 
 # Xcode
 xcuserdata/
-*.xcodeproj/*
-!*.xcodeproj/project.pbxproj
-!*.xcodeproj/xcshareddata/
-!*.xcworkspace/contents.xcworkspacedata
-**/xcshareddata/WorkspaceSettings.xcsettings
-.build/
+*.xcodeproj
+*.xcworkspace
 DerivedData/
 *.moved-aside
 *.pbxuser
@@ -33,17 +28,10 @@ DerivedData/
 .clang-module-cache/
 Package.resolved
 /Packages
-/*.xcodeproj
 .netrc
 
 # Other
 *.log
 *.swp
 *.bak
-
-# Xcode
-*.xcworkspace
-*.xcodeproj
-.swiftpm/
-
 Examples/

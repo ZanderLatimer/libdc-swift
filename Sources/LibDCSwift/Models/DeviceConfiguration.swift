@@ -118,18 +118,23 @@ public enum DeviceConfiguration {
 
     // MARK: - Known BLE Service UUIDs
 
-    public static let knownServiceUUIDs: [CBUUID] = [
+    /// The Bluetooth services dive computers advertise, for filtering a scan.
+    /// Built on each access because `CBUUID` is not `Sendable`, so a stored
+    /// array could not be shared safely between threads.
+    public static var knownServiceUUIDs: [CBUUID] { [
         CBUUID(string: "0000fefb-0000-1000-8000-00805f9b34fb"), // Heinrichs-Weikamp Telit/Stollmann
         CBUUID(string: "2456e1b9-26e2-8f83-e744-f34f01e9d701"), // Heinrichs-Weikamp U-Blox
         CBUUID(string: "544e326b-5b72-c6b0-1c46-41c1bc448118"), // Mares BlueLink Pro
+        CBUUID(string: "6e400001-b5a3-f393-e0a9-e50e24dc10b8"), // Cressi
         CBUUID(string: "6e400001-b5a3-f393-e0a9-e50e24dcca9e"), // Nordic Semi UART
         CBUUID(string: "98ae7120-e62e-11e3-badd-0002a5d5c51b"), // Suunto EON Steel/Core
         CBUUID(string: "cb3c4555-d670-4670-bc20-b61dbc851e9a"), // Pelagic i770R/i200C
         CBUUID(string: "ca7b0001-f785-4c38-b599-c7c5fbadb034"), // Pelagic i330R/DSX
         CBUUID(string: "fdcdeaaa-295d-470e-bf15-04217b7aa0a0"), // ScubaPro G2/G3
         CBUUID(string: "fe25c237-0ece-443c-b0aa-e02033e7029d"), // Shearwater Perdix/Teric
-        CBUUID(string: "0000fcef-0000-1000-8000-00805f9b34fb")  // Divesoft Freedom
-    ]
+        CBUUID(string: "0000fcef-0000-1000-8000-00805f9b34fb"), // Divesoft Freedom
+        CBUUID(string: "00000001-8c3b-4f2c-a59e-8c08224f3253")  // Halcyon Symbios
+    ] }
 
     // MARK: - Descriptor Lookup
 
@@ -265,50 +270,5 @@ public enum DeviceConfiguration {
     @discardableResult
     public static func closeDevice(_ device: UnsafeMutablePointer<device_data_t>) -> DeviceError? {
         DeviceError(status: close_ble_device(device))
-    }
-
-    // MARK: - Parser Context
-
-    private static let contextLock = NSLock()
-    private static var context: OpaquePointer?
-    
-    public static func setupContext() {
-        contextLock.lock()
-        defer { contextLock.unlock() }
-        guard context == nil else { return }
-        _ = dc_context_new(&context)
-    }
-    
-    public static func cleanupContext() {
-        contextLock.lock()
-        defer { contextLock.unlock() }
-        guard let ctx = context else { return }
-        dc_context_free(ctx)
-        context = nil
-    }
-    
-    public static func createParser(family: dc_family_t, model: UInt32, data: Data) -> OpaquePointer? {
-        contextLock.lock()
-        let ctx = context
-        contextLock.unlock()
-        guard let ctx else { return nil }
-
-        var parser: OpaquePointer?
-        let rc = data.withUnsafeBytes { buffer -> dc_status_t in
-            guard let baseAddress = buffer.baseAddress?.assumingMemoryBound(to: UInt8.self) else {
-                return DC_STATUS_INVALIDARGS
-            }
-            return create_parser_for_device(
-                &parser,
-                ctx,
-                family,
-                model,
-                baseAddress,
-                data.count
-            )
-        }
-
-        guard rc == DC_STATUS_SUCCESS else { return nil }
-        return parser
     }
 }

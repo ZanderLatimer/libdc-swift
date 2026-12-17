@@ -1,11 +1,11 @@
-// swift-tools-version:5.10
+// swift-tools-version:6.2
 import PackageDescription
 
 let package = Package(
     name: "LibDCSwift",
     platforms: [
-        .iOS(.v15),
-        .macOS(.v12)
+        .iOS(.v18),
+        .macOS(.v15)
     ],
     products: [
         .library(
@@ -21,28 +21,44 @@ let package = Package(
         .target(
             name: "Clibdivecomputer",
             path: "libdivecomputer",
-            exclude: [],
+            // Autotools files, and the transports that cannot work in an iOS
+            // app. The drivers all stay: dc_device_open refers to every one.
+            exclude: [
+                "Makefile.am",
+                "NEWS",
+                "README",
+                "configure.ac",
+                "libdivecomputer.pc.in",
+                "include/libdivecomputer/Makefile.am",
+                "include/libdivecomputer/version.h.in",
+                "src/Makefile.am",
+                "src/libdivecomputer.symbols",
+                "src/bluetooth.c",
+                "src/irda.c",
+                "src/serial_posix.c",
+                "src/socket.c",
+                "src/usb.c",
+                "src/usbhid.c"
+            ],
             publicHeadersPath: "include",
             cSettings: [
                 .headerSearchPath("include/libdivecomputer"),
                 .headerSearchPath("src"),
-                .define("HAVE_PTHREAD_H")
+                .define("HAVE_PTHREAD_H"),
+                // Vendored code is not edited to silence warnings. SwiftPM's
+                // -DDEBUG collides with libdivecomputer's DEBUG log macro, and
+                // upstream narrows size_t to unsigned int throughout.
+                .disableWarning("macro-redefined"),
+                .disableWarning("shorten-64-to-32")
             ]
         ),
         .target(
             name: "LibDCBridge",
             dependencies: ["Clibdivecomputer"],
             path: "Sources/LibDCBridge",
-            sources: [
-                "src/configuredc.c",
-                "src/BLEBridge.m"
-            ],
             publicHeadersPath: "include",
             cSettings: [
-                .headerSearchPath("include"),
-                .headerSearchPath("../../libdivecomputer/include"),
-                .headerSearchPath("../../libdivecomputer/src"),
-                .define("OBJC_OLD_DISPATCH_PROTOTYPES", to: "1")
+                .headerSearchPath("../../libdivecomputer/src")
             ],
             linkerSettings: [
                 .linkedFramework("CoreBluetooth"),
@@ -53,16 +69,6 @@ let package = Package(
             name: "LibDCSwift",
             dependencies: ["LibDCBridge", "Clibdivecomputer"],
             path: "Sources/LibDCSwift",
-            sources: [
-                "Models/DeviceConfiguration.swift",
-                "Models/DiveData.swift",
-                "Models/SampleData.swift",
-                "Parser/GenericParser.swift"
-            ],
-            cSettings: [
-                .headerSearchPath("../LibDCBridge/include"),
-                .headerSearchPath("../Clibdivecomputer/include")
-            ],
             linkerSettings: [
                 .linkedFramework("CoreBluetooth"),
                 .linkedFramework("Foundation")
@@ -71,12 +77,8 @@ let package = Package(
         .testTarget(
             name: "LibDCSwiftTests",
             dependencies: ["LibDCSwift", "LibDCBridge", "Clibdivecomputer"],
-            path: "Tests/LibDCSwiftTests",
-            cSettings: [
-                .headerSearchPath("../../Sources/LibDCBridge/include"),
-                .headerSearchPath("../../libdivecomputer/include"),
-                .headerSearchPath("../../libdivecomputer/src")
-            ]
+            path: "Tests/LibDCSwiftTests"
         )
-    ]
-) 
+    ],
+    swiftLanguageModes: [.v6]
+)

@@ -56,62 +56,6 @@ class DeviceConfigurationTests: XCTestCase {
         XCTAssertEqual(displayName, "UnknownGadget", "Unknown names should pass through unchanged")
     }
 
-    // MARK: - Parser Context Lifecycle
-
-    /// Intent: The parser context wraps a libdivecomputer dc_context_t.
-    /// It must be set up before any parsing can occur, and cleaned up to avoid leaks.
-    /// These operations must be safe to call in any order and be idempotent.
-
-    func testCreateParserWithoutContextReturnsNil() {
-        DeviceConfiguration.cleanupContext()
-        let parser = DeviceConfiguration.createParser(
-            family: DC_FAMILY_SHEARWATER_PETREL,
-            model: 11,
-            data: Data([0x00])
-        )
-        XCTAssertNil(parser, "createParser should return nil when no context is set up")
-    }
-
-    func testSetupContextIsIdempotent() {
-        DeviceConfiguration.setupContext()
-        DeviceConfiguration.setupContext()
-        // Should not crash or leak — just a no-op on the second call
-        DeviceConfiguration.cleanupContext()
-    }
-
-    func testCleanupWithoutSetupIsHarmless() {
-        DeviceConfiguration.cleanupContext()
-        DeviceConfiguration.cleanupContext()
-        // Should not crash — just a no-op
-    }
-
-    func testSetupCleanupCycle() {
-        DeviceConfiguration.setupContext()
-        DeviceConfiguration.cleanupContext()
-        DeviceConfiguration.setupContext()
-        // Second setup after cleanup should work
-        DeviceConfiguration.cleanupContext()
-    }
-
-    func testConcurrentContextAccessDoesNotCrash() {
-        let iterations = 100
-        let group = DispatchGroup()
-        let queue = DispatchQueue(label: "context-stress", attributes: .concurrent)
-
-        for _ in 0..<iterations {
-            group.enter()
-            queue.async {
-                DeviceConfiguration.setupContext()
-                DeviceConfiguration.cleanupContext()
-                group.leave()
-            }
-        }
-
-        let result = group.wait(timeout: .now() + 5)
-        XCTAssertEqual(result, .success, "Concurrent context access should not deadlock")
-        DeviceConfiguration.cleanupContext()
-    }
-
     // MARK: - Supported Models Consistency
 
     /// Intent: supportedModels is the list of devices the app advertises as supported.
@@ -165,6 +109,14 @@ class DeviceConfigurationTests: XCTestCase {
             XCTAssertEqual(uuid.uuidString.count, 36,
                 "UUID \(uuid.uuidString) should be a full 128-bit UUID, not a short 16-bit one")
         }
+    }
+
+    /// Intent: A family the package supports but whose service is missing here
+    /// can never be found by a filtered scan, so it looks switched off.
+    func testKnownServiceUUIDsIncludeCressiAndHalcyon() {
+        let known = Set(DeviceConfiguration.knownServiceUUIDs.map(\.uuidString))
+        XCTAssertTrue(known.contains("6E400001-B5A3-F393-E0A9-E50E24DC10B8"), "Cressi")
+        XCTAssertTrue(known.contains("00000001-8C3B-4F2C-A59E-8C08224F3253"), "Halcyon Symbios")
     }
 }
 
