@@ -414,11 +414,30 @@ final class DeviceCancellationTests: XCTestCase {
 final class FingerprintTests: XCTestCase {
 
     /// Hands the event to the device as a driver would.
-    private func sendDeviceInfo(to device: UnsafeMutablePointer<device_data_t>, serial: UInt32) throws {
+    private func sendDeviceInfo(to device: UnsafeMutablePointer<device_data_t>, model: UInt32 = 3, serial: UInt32) throws {
         typealias Emit = @convention(c) (OpaquePointer?, dc_event_type_t, UnsafeRawPointer?) -> Void
         let symbol = try XCTUnwrap(dlsym(UnsafeMutableRawPointer(bitPattern: -2), "device_event_emit"))
-        var info = dc_event_devinfo_t(model: 3, firmware: 1, serial: serial)
+        var info = dc_event_devinfo_t(model: model, firmware: 1, serial: serial)
         unsafeBitCast(symbol, to: Emit.self)(device.pointee.device, DC_EVENT_DEVINFO, &info)
+    }
+
+    /// Intent: A wrong model gives a wrong dive, and the computer knows best
+    /// what it is. But a newer revision can report a number libdivecomputer
+    /// does not list, and using that would make every dive unreadable.
+    func testIdentityPrefersAReportedModelThatIsKnown() throws {
+        setBLEManager(MockBLEManager())
+        defer { setBLEManager(nil) }
+        let device = try DeviceConfiguration.openDevice(name: TestDevice.shearwaterName, deviceAddress: TestDevice.address,
+                                                        family: DC_FAMILY_NULL, model: 0)
+        defer { DeviceConfiguration.closeDevice(device) }
+
+        func model() -> UInt32? { DeviceConfiguration.identity(of: device)?.model }
+        XCTAssertEqual(DeviceConfiguration.identity(of: device)?.family, .shearwaterPetrel)
+        XCTAssertEqual(model(), 3, "Nothing reported yet")
+        try sendDeviceInfo(to: device, model: 11, serial: 1)
+        XCTAssertEqual(model(), 11)
+        try sendDeviceInfo(to: device, model: 0, serial: 1)
+        XCTAssertEqual(model(), 3, "Not a listed model")
     }
 
     func testEachLookupReplacesTheFingerprint() throws {

@@ -101,7 +101,7 @@ final class DownloadTests: XCTestCase {
 
     private final class Download {
         var dives: [DiveData] = []
-        var context: OpaquePointer?
+        var device: UnsafeMutablePointer<device_data_t>?
     }
 
     private let newest = SimulatedDeepblu.Dive(day: 14, pressures: [2000, 3000, 2500])
@@ -124,16 +124,18 @@ final class DownloadTests: XCTestCase {
         configure(device)
 
         let download = Download()
-        download.context = device.pointee.context
+        download.device = device
         let status = withExtendedLifetime(download) {
             dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
                 let download = Unmanaged<Download>.fromOpaque(userdata!).takeUnretainedValue()
-                guard let dive = try? GenericParser.parseDiveData(
-                    family: .deepbluCosmiq, model: TestDevice.deepbluModel,
+                let device = download.device!
+                guard let (family, model) = DeviceConfiguration.identity(of: device),
+                      let dive = try? GenericParser.parseDiveData(
+                    family: family, model: model,
                     diveNumber: download.dives.count + 1,
                     diveData: data!, dataSize: Int(size),
                     fingerprint: Data(bytes: fingerprint!, count: Int(fingerprintSize)),
-                    context: download.context
+                    context: device.pointee.context
                 ) else { return 0 }
                 download.dives.append(dive)
                 return 1

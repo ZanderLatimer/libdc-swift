@@ -21,6 +21,7 @@ Changes in this fork since upstream's 1.4.1.
 
 ### Added
 - `DeviceConfiguration.closeDevice`
+- `DeviceConfiguration.identity(of:)`, the model to parse an open device's dives with
 - `DeviceCancellation`, to stop an open or download from any thread
 - `DeviceLog`, which receives diagnostics from the package and the drivers
 - Optional BLE manager methods for timeouts, purging, direct reads and access

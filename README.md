@@ -45,37 +45,31 @@ func downloadDives(
     cancellation: DeviceCancellation
 ) throws -> (dives: [DiveData], unreadable: Int) {
     final class Download {
-        let family: DeviceConfiguration.DeviceFamily
         let device: UnsafeMutablePointer<device_data_t>
         var dives: [DiveData] = []
         var unreadable = 0
 
-        init(family: DeviceConfiguration.DeviceFamily, device: UnsafeMutablePointer<device_data_t>) {
-            self.family = family
+        init(device: UnsafeMutablePointer<device_data_t>) {
             self.device = device
         }
     }
 
-    guard let (family, model) = DeviceConfiguration.fromName(name) else {
-        throw DeviceConfiguration.DeviceError.unsupported
-    }
-
     setBLEManager(manager)
+    // DC_FAMILY_NULL identifies the computer by its name
     let device = try DeviceConfiguration.openDevice(
         name: name, deviceAddress: address,
-        family: family.asDCFamily, model: model, cancellation: cancellation
+        family: DC_FAMILY_NULL, model: 0, cancellation: cancellation
     )
     defer { DeviceConfiguration.closeDevice(device) }
 
-    let download = Download(family: family, device: device)
+    let download = Download(device: device)
     let status = withExtendedLifetime(download) {
         dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
             guard let data, let userdata else { return 0 }
             let download = Unmanaged<Download>.fromOpaque(userdata).takeUnretainedValue()
+            guard let (family, model) = DeviceConfiguration.identity(of: download.device) else { return 0 }
             let dive = try? GenericParser.parseDiveData(
-                family: download.family,
-                // What the computer says it is, which its name may not
-                model: download.device.pointee.devinfo.model,
+                family: family, model: model,
                 diveNumber: download.dives.count + 1,
                 diveData: data, dataSize: Int(size),
                 fingerprint: fingerprint.map { Data(bytes: $0, count: Int(fingerprintSize)) },

@@ -62,9 +62,9 @@ public enum GenericParser {
     /// Parses the raw data of one dive.
     /// - Parameters:
     ///   - family: The family of the dive computer
-    ///   - model: The model number within the family. Use the open device's
-    ///     `devinfo.model`, which the computer itself reports; some names only
-    ///     narrow the model down, and a wrong one can give a wrong dive.
+    ///   - model: The model number within the family. During a download, take
+    ///     both from `DeviceConfiguration.identity(of:)`; a model guessed from
+    ///     the name can be wrong, and then so is the dive.
     ///   - diveNumber: The number to give the dive
     ///   - diveData: The dive's raw data
     ///   - dataSize: The size of `diveData` in bytes

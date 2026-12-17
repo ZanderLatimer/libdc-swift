@@ -272,6 +272,27 @@ public enum DeviceConfiguration {
         return data
     }
 
+    /// The family and model to parse an open device's dives with.
+    ///
+    /// Once a download has started, this is the model the computer reports
+    /// about itself, because some names only narrow the model down. Until then,
+    /// or if libdivecomputer does not list the reported model, it is the one
+    /// the device was opened as.
+    /// - Returns: `nil` only if the device's family is not a `DeviceFamily`
+    public static func identity(of device: UnsafeMutablePointer<device_data_t>) -> (family: DeviceFamily, model: UInt32)? {
+        guard let opened = device.pointee.descriptor,
+              let family = DeviceFamily(dcFamily: dc_descriptor_get_type(opened)) else { return nil }
+
+        let reported = device.pointee.devinfo.model
+        var listed: OpaquePointer?
+        if device.pointee.have_devinfo != 0,
+           find_descriptor_by_model(&listed, family.asDCFamily, reported) == DC_STATUS_SUCCESS {
+            dc_descriptor_free(listed)
+            return (family, reported)
+        }
+        return (family, dc_descriptor_get_model(opened))
+    }
+
     /// Closes and frees a device returned by `openDevice`, including its BLE
     /// stream.
     ///
