@@ -198,7 +198,9 @@ public enum DeviceConfiguration {
 
         /// Maps a libdivecomputer status to an error, or `nil` for
         /// `DC_STATUS_SUCCESS` and `DC_STATUS_DONE`, which are not failures.
-        init?(status: dc_status_t) {
+        /// Use it for statuses returned directly by libdivecomputer, such as
+        /// from `dc_device_foreach`.
+        public init?(status: dc_status_t) {
             switch status {
             case DC_STATUS_SUCCESS, DC_STATUS_DONE: return nil
             case DC_STATUS_UNSUPPORTED: self = .unsupported
@@ -225,28 +227,43 @@ public enum DeviceConfiguration {
     /// Blocks while the connection is set up; call off the main thread.
     ///
     /// The returned pointer is not `Sendable`. Open, download with
-    /// `dc_device_foreach`, and close from the same task, and do not replace
-    /// the BLE manager until the device is closed.
+    /// `dc_device_foreach`, and close from the same task. To stop it from
+    /// elsewhere, such as a Cancel button, keep the `DeviceCancellation`.
     ///
+    /// - Parameters:
+    ///   - name: The advertised name. Some drivers need it to connect.
+    ///   - family: The stored family, or `DC_FAMILY_NULL` to identify the
+    ///     device by name
+    ///   - cancellation: Stops the open, and any later operation on the device,
+    ///     when cancelled. The operation then fails with `.cancelled`.
     /// - Returns: An allocated `device_data_t`. Release it with `closeDevice(_:)`.
     /// - Throws: `DeviceError` describing why the device could not be opened.
     public static func openDevice(
         name: String,
         deviceAddress: String,
         family: dc_family_t,
-        model: UInt32
+        model: UInt32,
+        cancellation: DeviceCancellation? = nil
     ) throws -> UnsafeMutablePointer<device_data_t> {
         var deviceData: UnsafeMutablePointer<device_data_t>?
 
+        // Balanced below on failure and by closeDevice on success
+        let token = cancellation.map { Unmanaged.passRetained($0) }
         let status = open_ble_device_with_identification(
             &deviceData,
             name,
             deviceAddress,
             family,
-            model
+            model,
+            token == nil ? nil : { userdata in
+                guard let userdata else { return 0 }
+                return Unmanaged<DeviceCancellation>.fromOpaque(userdata).takeUnretainedValue().isCancelled ? 1 : 0
+            },
+            token?.toOpaque()
         )
 
         guard status == DC_STATUS_SUCCESS, let data = deviceData else {
+            token?.release()
             // The C function sets the output on every success, so the
             // fallback only guards against that contract being broken.
             throw DeviceError(status: status) ?? .other(status.rawValue)
@@ -269,6 +286,10 @@ public enum DeviceConfiguration {
     ///   shutdown failed.
     @discardableResult
     public static func closeDevice(_ device: UnsafeMutablePointer<device_data_t>) -> DeviceError? {
-        DeviceError(status: close_ble_device(device))
+        let cancellation = device.pointee.cancel_userdata
+        defer {
+            if let cancellation { Unmanaged<DeviceCancellation>.fromOpaque(cancellation).release() }
+        }
+        return DeviceError(status: close_ble_device(device))
     }
 }

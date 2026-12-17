@@ -8,7 +8,7 @@ import LibDCBridge.CoreBluetoothManagerProtocol
 // MARK: - Fixtures
 
 /// Devices used to drive real libdivecomputer drivers against `MockBLEManager`.
-private enum TestDevice {
+enum TestDevice {
     /// Deepblu Cosmiq+: opens and closes without sending anything or sleeping.
     static let deepbluName = "COSMIQ"
     static let deepbluFamily = DC_FAMILY_DEEPBLU_COSMIQ
@@ -235,16 +235,16 @@ final class DeviceOpenTests: XCTestCase {
         var out: UnsafeMutablePointer<device_data_t>?
 
         XCTAssertEqual(open_ble_device_with_identification(nil, TestDevice.deepbluName, TestDevice.address,
-                                                           DC_FAMILY_NULL, 0), DC_STATUS_INVALIDARGS)
+                                                           DC_FAMILY_NULL, 0, nil, nil), DC_STATUS_INVALIDARGS)
         XCTAssertEqual(open_ble_device_with_identification(&out, nil, TestDevice.address,
-                                                           DC_FAMILY_NULL, 0), DC_STATUS_INVALIDARGS)
+                                                           DC_FAMILY_NULL, 0, nil, nil), DC_STATUS_INVALIDARGS)
         XCTAssertEqual(open_ble_device_with_identification(&out, TestDevice.deepbluName, nil,
-                                                           DC_FAMILY_NULL, 0), DC_STATUS_INVALIDARGS)
+                                                           DC_FAMILY_NULL, 0, nil, nil), DC_STATUS_INVALIDARGS)
 
         // A non-nil placeholder that is never dereferenced.
         out = UnsafeMutablePointer(bitPattern: 0x1)
         let status = open_ble_device_with_identification(&out, TestDevice.unknownName, TestDevice.address,
-                                                         DC_FAMILY_NULL, 0)
+                                                         DC_FAMILY_NULL, 0, nil, nil)
         XCTAssertEqual(status, DC_STATUS_UNSUPPORTED)
         XCTAssertNil(out, "A failed open must leave the output nil")
     }
@@ -262,7 +262,7 @@ final class DeviceOpenTests: XCTestCase {
 
 /// Intent: Closing a device releases the BLE stream, the driver state and the
 /// libdivecomputer context. Without it every download leaks all of them, and
-/// the BLE connection is never shut down through the library (LDC-003). Some
+/// the BLE connection is never shut down through the library. Some
 /// drivers send a shutdown command on close; if that fails — the device has
 /// gone out of range — the close must still release everything and still
 /// reach the BLE layer, while reporting why the shutdown failed.

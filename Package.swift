@@ -45,6 +45,9 @@ let package = Package(
                 .headerSearchPath("include/libdivecomputer"),
                 .headerSearchPath("src"),
                 .define("HAVE_PTHREAD_H"),
+                // Without this the drivers' diagnostics are compiled out.
+                // Nothing is logged until a handler is set.
+                .define("ENABLE_LOGGING"),
                 // Vendored code is not edited to silence warnings. SwiftPM's
                 // -DDEBUG collides with libdivecomputer's DEBUG log macro, and
                 // upstream narrows size_t to unsigned int throughout.

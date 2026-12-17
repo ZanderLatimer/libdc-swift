@@ -108,7 +108,7 @@ final class BLEBridgeNullSafetyTests: XCTestCase {
 
     func testBleCloseWithoutManagerIsHarmless() {
         let rc = ble_close(nil)
-        XCTAssertEqual(rc, DC_STATUS_SUCCESS, "Closing with no manager should succeed (no-op)")
+        XCTAssertEqual(rc, DC_STATUS_SUCCESS, "Closing nothing should succeed")
     }
 }
 
@@ -117,8 +117,8 @@ final class BLEBridgeNullSafetyTests: XCTestCase {
 /// Intent: `ble_read` is where bytes from the radio enter libdivecomputer. The
 /// caller supplies a buffer of a fixed size, often a small stack array, and a
 /// BLE notification can be larger than that buffer. Writing past its end
-/// corrupts the C stack — a memory-safety bug reachable from untrusted input
-/// (LDC-001). Reporting more bytes than were written is equally unsafe, because
+/// corrupts the C stack — a memory-safety bug reachable from untrusted input.
+/// Reporting more bytes than were written is equally unsafe, because
 /// callers loop over the reported count. And because stream-style drivers read
 /// a few bytes at a time, the part of a notification that did not fit must be
 /// returned on later reads, in order, or the download fails with a protocol

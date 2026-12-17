@@ -21,11 +21,6 @@ extern "C" {
 /*--------------------------------------------------------------------
  * Type Definitions
  *------------------------------------------------------------------*/
-// Forward declare opaque types
-typedef struct dc_device_t dc_device_t;
-typedef struct dc_event_devinfo_t dc_event_devinfo_t;
-typedef struct dc_event_progress_t dc_event_progress_t;
-
 typedef struct {
     dc_device_t *device;
     dc_context_t *context;
@@ -37,25 +32,36 @@ typedef struct {
     dc_event_devinfo_t devinfo;
     int have_progress;
     dc_event_progress_t progress;
-    int have_clock;
-    dc_event_clock_t clock;
     
     // fingerprints
-    unsigned char *fingerprint;  
-    unsigned int fsize;         
+    unsigned char *fingerprint;  // The one given to the driver; owned
+    unsigned int fsize;
     void *fingerprint_context;  // Context to pass to lookup function
+    // Returns the newest known dive's fingerprint, or NULL. The buffer must come
+    // from malloc; ownership passes to this structure.
     unsigned char *(*lookup_fingerprint)(void *context, const char *device_type, const char *serial, size_t *size);
     
     // device identification
     const char *model;     // Model string (from descriptor)
-    uint32_t fdeviceid;   // Device ID associated with fingerprint
-    uint32_t fdiveid;     // Dive ID associated with fingerprint
+
+    // cancellation
+    dc_cancel_callback_t cancel;
+    void *cancel_userdata;
 } device_data_t;
 
-typedef void (*dc_sample_callback_t)(dc_sample_type_t type, 
-                                   const dc_sample_value_t *value, 
-                                   void *userdata);
+/*--------------------------------------------------------------------
+ * Logging
+ *------------------------------------------------------------------*/
+typedef void (*bridge_log_handler_t)(dc_loglevel_t level, const char *message);
 
+/**
+ * Sets where messages from this package and libdivecomputer go. There is no
+ * logging until this is called. Messages can arrive on any thread.
+ * @param handler: Receives each message, or NULL to stop logging
+ * @param level: The most detailed level wanted. An open device keeps the level
+ *               in force when it was opened for its driver's messages.
+ */
+void set_bridge_log_handler(bridge_log_handler_t handler, dc_loglevel_t level);
 
 /*--------------------------------------------------------------------
  * Device Descriptor Functions
@@ -105,17 +111,6 @@ dc_status_t get_device_info_from_name(const char *name, dc_family_t *family, uns
 char* get_formatted_device_name(const char *name);
 
 /**
- * Opens a BLE device connection
- * @param data: Device data structure to initialize
- * @param devaddr: BLE device address/UUID
- * @param family: Device family
- * @param model: Device model
- * @return DC_STATUS_SUCCESS on success
- */
-dc_status_t open_ble_device(device_data_t *data, const char *devaddr, 
-    dc_family_t family, unsigned int model);
-
-/**
  * Opens a BLE device with automatic identification. Tries the stored
  * family and model first, if given, then identifies the device by name.
  * Blocks; must be called off the main thread.
@@ -126,13 +121,20 @@ dc_status_t open_ble_device(device_data_t *data, const char *devaddr,
  * @param stored_family: Optional stored family (DC_FAMILY_NULL if none)
  * @param stored_model: Stored model; ignored when stored_family is
  *                      DC_FAMILY_NULL (0 is a valid model number)
+ * @param cancel: Called often from the thread using the device, on which a
+ *                non-zero result stops the current operation with
+ *                DC_STATUS_CANCELLED, or NULL. Not consulted while closing, so
+ *                a cancelled device still receives its shutdown command.
+ * @param cancel_userdata: Passed to `cancel`; must stay valid until the device
+ *                is closed
  * @return DC_STATUS_SUCCESS on success. On failure, the stored attempt's
  *         status if the name could not be identified, otherwise the status
  *         of the last attempt.
  */
 dc_status_t open_ble_device_with_identification(device_data_t **out_data, 
     const char *name, const char *address,
-    dc_family_t stored_family, unsigned int stored_model);
+    dc_family_t stored_family, unsigned int stored_model,
+    dc_cancel_callback_t cancel, void *cancel_userdata);
 
 /**
  * Closes a device opened by open_ble_device_with_identification and frees it,
@@ -140,8 +142,7 @@ dc_status_t open_ble_device_with_identification(device_data_t **out_data,
  * Blocks: some drivers exchange a shutdown command with the device, so this
  * must be called off the main thread, before the BLE connection is dropped.
  * Must not run while another thread is using the device (for example inside
- * dc_device_foreach), and the BLE manager must not be replaced with
- * setBLEManager while the device is open.
+ * dc_device_foreach).
  * @param data: Device to close; invalid after this call whatever the result
  * @return DC_STATUS_SUCCESS, the driver's status if the shutdown exchange
  *         failed, or DC_STATUS_INVALIDARGS for a NULL pointer

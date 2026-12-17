@@ -1,10 +1,12 @@
 #include "configuredc.h"
 #include "BLEBridge.h"
+#include "BridgeLog.h"
 #include <libdivecomputer/device.h>
 #include <libdivecomputer/descriptor.h>
 #include <libdivecomputer/iostream.h>
 #include <libdivecomputer/parser.h>
 #include "iostream-private.h"
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
@@ -74,8 +76,6 @@ static dc_status_t ble_iostream_create(dc_iostream_t **out, dc_context_t *contex
  *------------------------------------------------------------------*/
 static dc_status_t ble_stream_set_timeout(dc_iostream_t *iostream, int timeout)
 {
-    // Uncomment to debug timeout changes, usually too verbose
-    // printf("DC_IO [TIMEOUT] Setting to %d ms\n", timeout);
     ble_stream_t *s = (ble_stream_t *) iostream;
     return ble_set_timeout(s->ble_object, timeout);
 }
@@ -138,42 +138,68 @@ static dc_status_t ble_stream_close(dc_iostream_t *iostream)
 }
 
 /*--------------------------------------------------------------------
- * Opens a BLE packet connection to a dive computer
+ * Connects to a dive computer and creates the stream its driver will use.
+ * The stream takes the cancellation callback from `data`.
  *------------------------------------------------------------------*/
-dc_status_t ble_packet_open(dc_iostream_t **iostream, dc_context_t *context, const char *devaddr, void *userdata) {
-    // Retained for C bridge compatibility (no-op after injection refactor)
-    initializeBLEManager();
-
+static dc_status_t ble_packet_open(device_data_t *data, const char *name, const char *devaddr) {
     // Without a manager createBLEObject fails too, but that is a missing
     // setBLEManager call, not an allocation failure.
     if (!ble_manager_is_set()) {
         return DC_STATUS_INVALIDARGS;
     }
 
-    // Create a BLE object
     ble_object_t *io = createBLEObject();
     if (io == NULL) {
-        printf("ble_packet_open: Failed to create BLE object\n");
         return DC_STATUS_NOMEMORY;
     }
+    setBLEObjectName(io, name);
+    io->cancel = data->cancel;
+    io->cancel_userdata = data->cancel_userdata;
 
-    // Connect to the device
-    if (!connectToBLEDevice(io, devaddr)) {
-        printf("ble_packet_open: Failed to connect to device\n");
-        freeBLEObject(io);
-        return DC_STATUS_IO;
-    }
-
-    // Create a custom BLE iostream
-    dc_status_t status = ble_iostream_create(iostream, context, io);
+    dc_status_t status = connectToBLEDevice(io, devaddr);
     if (status != DC_STATUS_SUCCESS) {
-        printf("ble_packet_open: Failed to create iostream\n");
-        ble_close(io);
         freeBLEObject(io);
         return status;
     }
 
-    return DC_STATUS_SUCCESS;
+    status = ble_iostream_create(&data->iostream, data->context, io);
+    if (status != DC_STATUS_SUCCESS) {
+        ble_close(io);
+        freeBLEObject(io);
+    }
+    return status;
+}
+
+/*--------------------------------------------------------------------
+ * Asks the consumer for the fingerprint of the newest dive it already has
+ * and gives it to the driver, which then stops at that dive. Takes
+ * ownership of the buffer the consumer returns, replacing any earlier one.
+ *------------------------------------------------------------------*/
+static void apply_fingerprint(device_data_t *devdata, dc_device_t *device, unsigned int serial_number) {
+    if (!devdata->lookup_fingerprint || !devdata->model) return;
+
+    char serial[16];
+    snprintf(serial, sizeof(serial), "%08x", serial_number);
+
+    size_t fsize = 0;
+    unsigned char *fingerprint = devdata->lookup_fingerprint(
+        devdata->fingerprint_context, devdata->model, serial, &fsize);
+
+    free(devdata->fingerprint);
+    devdata->fingerprint = NULL;
+    devdata->fsize = 0;
+
+    if (!fingerprint || fsize == 0 || fsize > UINT_MAX) {
+        free(fingerprint);
+        return;
+    }
+
+    dc_status_t status = dc_device_set_fingerprint(device, fingerprint, (unsigned int)fsize);
+    if (status != DC_STATUS_SUCCESS) {
+        bridge_log(DC_LOGLEVEL_WARNING, "The driver refused the fingerprint, so every dive will be downloaded: %d", status);
+    }
+    devdata->fingerprint = fingerprint;
+    devdata->fsize = (unsigned int)fsize;
 }
 
 /*--------------------------------------------------------------------
@@ -191,36 +217,7 @@ static void ble_device_event_cb(dc_device_t *device, dc_event_type_t event, cons
             devdata->devinfo = *devinfo;
             devdata->have_devinfo = 1;
             
-            // Look up fingerprint using callback if available
-            if (devdata->lookup_fingerprint && devdata->model) {
-                char serial[16];
-                snprintf(serial, sizeof(serial), "%08x", devinfo->serial);
-                
-                size_t fsize = 0;
-                unsigned char *fingerprint = devdata->lookup_fingerprint(
-                    devdata->fingerprint_context,
-                    devdata->model,
-                    serial,
-                    &fsize
-                );
-                
-                if (fingerprint && fsize > 0) {
-                    printf("[C] Setting fingerprint on device: ");
-                    for (size_t i = 0; i < fsize; i++) {
-                        printf("0x%02x ", fingerprint[i]);
-                    }
-                    printf("(size=%zu)\n", fsize);
-
-                    dc_status_t fp_status = dc_device_set_fingerprint(device, fingerprint, fsize);
-                    printf("[C] dc_device_set_fingerprint returned: %d\n", fp_status);
-
-                    devdata->fingerprint = fingerprint;
-                    devdata->fsize = fsize;
-                } else {
-                    printf("[C] No fingerprint returned from callback (fingerprint=%p, fsize=%zu)\n",
-                           (void*)fingerprint, fsize);
-                }
-            }
+            apply_fingerprint(devdata, device, devinfo->serial);
         }
         break;
     case DC_EVENT_PROGRESS:
@@ -250,6 +247,11 @@ static dc_status_t close_device_data(device_data_t *data) {
     dc_status_t rc = DC_STATUS_SUCCESS;
 
     if (!data) return DC_STATUS_SUCCESS;
+
+    // A cancelled device must still receive its shutdown command
+    if (data->iostream) {
+        ((ble_stream_t *)data->iostream)->ble_object->cancel = NULL;
+    }
 
     if (data->device) {
         rc = dc_device_close(data->device);
@@ -296,36 +298,41 @@ dc_status_t close_ble_device(device_data_t *data) {
         return DC_STATUS_INVALIDARGS;
     }
 
+    // Only compared below, after the stream has released the manager
+    const void *manager = data->iostream ? ((ble_stream_t *)data->iostream)->ble_object->manager : NULL;
+
     dc_status_t rc = close_device_data(data);
+    if (manager) {
+        clearBLEManagerIfCurrent(manager);
+    }
     free(data);
     return rc;
 }
 
 /*--------------------------------------------------------------------
- * Opens a BLE device using a provided descriptor
+ * Opens a BLE device of a known family and model. `data` is cleared first;
+ * on failure everything it owns has been freed.
  *------------------------------------------------------------------*/
-dc_status_t open_ble_device(device_data_t *data, const char *devaddr, dc_family_t family, unsigned int model) {
+static dc_status_t open_ble_device(device_data_t *data, const char *name, const char *devaddr,
+    dc_family_t family, unsigned int model, dc_cancel_callback_t cancel, void *cancel_userdata) {
     dc_status_t rc;
     dc_descriptor_t *descriptor = NULL;
 
-    if (!data || !devaddr) {
-        return DC_STATUS_INVALIDARGS;
-    }
-
-    // Initialize all pointers to NULL
     memset(data, 0, sizeof(device_data_t));
-    
+    data->cancel = cancel;
+    data->cancel_userdata = cancel_userdata;
+
     // Create context
     rc = dc_context_new(&data->context);
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to create context, rc=%d\n", rc);
+        bridge_log(DC_LOGLEVEL_ERROR, "Failed to create a context: %d", rc);
         return rc;
     }
+    bridge_log_attach(data->context);
 
     // Get descriptor for the device
     rc = find_descriptor_by_model(&descriptor, family, model);
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to find descriptor, rc=%d\n", rc);
         close_device_data(data);
         return rc;
     }
@@ -334,9 +341,9 @@ dc_status_t open_ble_device(device_data_t *data, const char *devaddr, dc_family_
     data->descriptor = descriptor;
 
     // Create BLE iostream
-    rc = ble_packet_open(&data->iostream, data->context, devaddr, data);
+    rc = ble_packet_open(data, name, devaddr);
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to open BLE connection, rc=%d\n", rc);
+        bridge_log(DC_LOGLEVEL_ERROR, "Failed to open the BLE connection: %d", rc);
         close_device_data(data);
         return rc;
     }
@@ -344,16 +351,18 @@ dc_status_t open_ble_device(device_data_t *data, const char *devaddr, dc_family_
     // Use dc_device_open to handle device-specific opening
     rc = dc_device_open(&data->device, data->context, descriptor, data->iostream);
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to open device, rc=%d\n", rc);
+        bridge_log(DC_LOGLEVEL_ERROR, "Failed to open the device: %d", rc);
         close_device_data(data);
         return rc;
     }
 
     // Set up event handler
-    unsigned int events = DC_EVENT_DEVINFO | DC_EVENT_PROGRESS | DC_EVENT_CLOCK;
-    rc = dc_device_set_events(data->device, events, ble_device_event_cb, data);
+    rc = dc_device_set_events(data->device, DC_EVENT_DEVINFO | DC_EVENT_PROGRESS, ble_device_event_cb, data);
+    if (rc == DC_STATUS_SUCCESS && cancel) {
+        rc = dc_device_set_cancel(data->device, cancel, cancel_userdata);
+    }
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to set event handler, rc=%d\n", rc);
+        bridge_log(DC_LOGLEVEL_ERROR, "Failed to set the device's callbacks: %d", rc);
         close_device_data(data);
         return rc;
     }
@@ -392,7 +401,7 @@ dc_status_t find_descriptor_by_model(dc_descriptor_t **out_descriptor,
 
     rc = dc_descriptor_iterator(&iterator);
     if (rc != DC_STATUS_SUCCESS) {
-        printf("Failed to create descriptor iterator: %d\n", rc);
+        bridge_log(DC_LOGLEVEL_ERROR, "Failed to create a descriptor iterator: %d", rc);
         return rc;
     }
 
@@ -406,7 +415,7 @@ dc_status_t find_descriptor_by_model(dc_descriptor_t **out_descriptor,
         dc_descriptor_free(descriptor);
     }
 
-    printf("No matching descriptor found for Family %d Model %d\n", family, model);
+    bridge_log(DC_LOGLEVEL_WARNING, "No descriptor for family %d, model %u", (int)family, model);
     dc_iterator_free(iterator);
     return DC_STATUS_UNSUPPORTED;
 }
@@ -429,7 +438,7 @@ dc_status_t create_parser_for_device(dc_parser_t **parser, dc_context_t *context
         return rc;
     }
 
-    // Create parser
+    // The parser copies what it needs, so it does not outlive the descriptor
     rc = dc_parser_new2(parser, context, descriptor, data, size);
     dc_descriptor_free(descriptor);
 
@@ -610,7 +619,7 @@ dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char
         // Create iterator to find matching descriptor
         rc = dc_descriptor_iterator(&iterator);
         if (rc != DC_STATUS_SUCCESS) {
-            printf("Failed to create descriptor iterator: %d\n", rc);
+            bridge_log(DC_LOGLEVEL_ERROR, "Failed to create a descriptor iterator: %d", rc);
             return rc;
         }
 
@@ -708,7 +717,8 @@ char* get_formatted_device_name(const char *name) {
  *------------------------------------------------------------------*/
 dc_status_t open_ble_device_with_identification(device_data_t **out_data,
     const char *name, const char *address,
-    dc_family_t stored_family, unsigned int stored_model)
+    dc_family_t stored_family, unsigned int stored_model,
+    dc_cancel_callback_t cancel, void *cancel_userdata)
 {
     if (!out_data || !name || !address) {
         return DC_STATUS_INVALIDARGS;
@@ -726,10 +736,14 @@ dc_status_t open_ble_device_with_identification(device_data_t **out_data,
     // Try stored configuration first if provided. Model 0 is a valid model
     // number for several families, so only the family marks it as absent.
     if (stored_family != DC_FAMILY_NULL) {
-        stored_rc = open_ble_device(data, address, stored_family, stored_model);
+        stored_rc = open_ble_device(data, name, address, stored_family, stored_model, cancel, cancel_userdata);
         if (stored_rc == DC_STATUS_SUCCESS) {
             *out_data = data;
             return DC_STATUS_SUCCESS;
+        }
+        if (stored_rc == DC_STATUS_CANCELLED) {
+            free(data);
+            return stored_rc;
         }
     }
     
@@ -742,7 +756,7 @@ dc_status_t open_ble_device_with_identification(device_data_t **out_data,
         return stored_rc != DC_STATUS_SUCCESS ? stored_rc : rc;
     }
     
-    rc = open_ble_device(data, address, family, model);
+    rc = open_ble_device(data, name, address, family, model, cancel, cancel_userdata);
     if (rc != DC_STATUS_SUCCESS) {
         free(data);
         return rc;
