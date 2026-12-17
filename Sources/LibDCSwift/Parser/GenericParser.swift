@@ -62,7 +62,9 @@ public enum GenericParser {
     /// Parses the raw data of one dive.
     /// - Parameters:
     ///   - family: The family of the dive computer
-    ///   - model: The model number within the family
+    ///   - model: The model number within the family. Use the open device's
+    ///     `devinfo.model`, which the computer itself reports; some names only
+    ///     narrow the model down, and a wrong one can give a wrong dive.
     ///   - diveNumber: The number to give the dive
     ///   - diveData: The dive's raw data
     ///   - dataSize: The size of `diveData` in bytes
@@ -96,7 +98,7 @@ public enum GenericParser {
         }
         let (date, timeZoneOffset) = try convert(datetime)
 
-        let samples = try collectSamples(from: parser)
+        let samples = try collectSamples(from: parser, family: family)
 
         // Prefer the dive computer's own figures, and fall back to the profile
         // when the driver does not report one
@@ -124,8 +126,8 @@ public enum GenericParser {
     }
 
     /// Runs the driver over every sample of the dive.
-    private static func collectSamples(from parser: OpaquePointer) throws -> SampleCollector {
-        let collector = SampleCollector()
+    private static func collectSamples(from parser: OpaquePointer, family: DeviceConfiguration.DeviceFamily) throws -> SampleCollector {
+        let collector = SampleCollector(family: family)
         // The callback only runs during the call, while `collector` is alive
         let status = withExtendedLifetime(collector) {
             dc_parser_samples_foreach(parser, { type, value, userdata in
@@ -156,7 +158,12 @@ public enum GenericParser {
             year: Int(datetime.year), month: Int(datetime.month), day: Int(datetime.day),
             hour: Int(datetime.hour), minute: Int(datetime.minute), second: Int(datetime.second)
         )
-        guard let date = calendar.date(from: components) else { throw ParserError.invalidParameters }
+        // Calendar turns a date that does not exist into a nearby one, so check
+        // first. The check uses GMT because a dive computer's clock does not
+        // skip the hour that local time does when summer time starts.
+        var gmt = Calendar(identifier: .gregorian)
+        gmt.timeZone = .gmt
+        guard components.isValidDate(in: gmt), let date = calendar.date(from: components) else { throw ParserError.invalidParameters }
         return (date, offset)
     }
 }

@@ -6,6 +6,22 @@ import Clibdivecomputer
 /// them.
 final class SampleCollector {
 
+    /// Whether the driver sends every live reading with every sample, so that
+    /// one it leaves out has been lost. Other drivers send some readings less
+    /// often than they send samples, or only when they change.
+    private let sendsCompleteSamples: Bool
+
+    /// Whether the driver's no-stop limit is real. The Oceans S1 driver sends
+    /// 0 for every sample.
+    private let reportsNoStopLimit: Bool
+
+    /// - Parameter family: The family of the dive computer, whose driver's
+    ///   habits decide how missing readings are understood
+    init(family: DeviceConfiguration.DeviceFamily? = nil) {
+        sendsCompleteSamples = family == .shearwaterPetrel
+        reportsNoStopLimit = family != .oceansS1
+    }
+
     /// The profile points written out so far.
     private(set) var profile: [DiveProfilePoint] = []
 
@@ -46,7 +62,7 @@ final class SampleCollector {
     /// sample's other readings and events. A sample is therefore written out
     /// when the next time reading arrives, and the last one by `finish()`.
     /// Readings a sample does not repeat carry forward from the previous
-    /// sample.
+    /// sample, except live ones the driver would have sent if it had them.
     /// - Parameters:
     ///   - type: The kind of reading
     ///   - value: The reading; only the member matching `type` is valid
@@ -55,6 +71,12 @@ final class SampleCollector {
         case DC_SAMPLE_TIME:
             if hasPendingSample {
                 addProfilePoint()
+            }
+            if sendsCompleteSamples {
+                tankPressures.removeAll()
+                ppo2Readings.removeAll()
+                rbt = nil
+                setpoint = nil
             }
             time = TimeInterval(value.time) / 1000.0
             hasPendingSample = true
@@ -141,10 +163,11 @@ final class SampleCollector {
             tankPressures: tankPressures,
             ppo2Readings: ppo2Readings,
             events: pendingEvents,
-            ndl: deco?.type == DC_DECO_NDL ? deco?.time : nil,
+            ndl: deco?.type == DC_DECO_NDL && reportsNoStopLimit ? deco?.time : nil,
             decoStop: deco?.type == DC_DECO_DECOSTOP ? deco?.depth : nil,
-            decoTime: deco?.type == DC_DECO_DECOSTOP ? deco?.time : nil,
-            tts: deco?.tts,
+            // Drivers send 0 for a time the computer does not give
+            decoTime: deco?.type == DC_DECO_DECOSTOP && deco?.time != 0 ? deco?.time : nil,
+            tts: deco?.tts == 0 ? nil : deco?.tts,
             currentGas: gasMix,
             cns: cns,
             rbt: rbt,

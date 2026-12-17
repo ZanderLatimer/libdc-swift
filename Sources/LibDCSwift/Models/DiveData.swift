@@ -116,9 +116,15 @@ public struct PPO2Reading: Hashable, Codable, Sendable {
 
 // MARK: - Profile Point
 
-/// One sample of a dive profile. A reading the computer did not repeat for
-/// this sample carries its last known value; `nil` or an empty array means it
-/// has not been reported so far in the dive.
+/// One sample of a dive profile. Many computers record some readings less often
+/// than others, so a reading missing from this sample normally carries its last
+/// known value, and `nil` or an empty array means it has not been reported so
+/// far in the dive.
+///
+/// Shearwater computers are the exception. They send tank pressures, PPO2,
+/// setpoint and remaining bottom time with every sample they are known, so for
+/// those `nil` or empty means the reading was not available at that moment, for
+/// example because the transmitter was out of contact.
 public struct DiveProfilePoint: Hashable, Codable, Sendable {
     /// Time since the start of the dive (seconds)
     public let time: TimeInterval

@@ -184,12 +184,32 @@ final class DiveParsingTests: XCTestCase {
         ]))
 
         let pressures = dive.profile.map { $0.tankPressures.map { ($0.pressure / psiPerUnit).rounded() } }
-        XCTAssertEqual(pressures, [[1400, 1300], [1200, 1300], [1000, 900]], "A missing reading carries forward")
+        XCTAssertEqual(pressures, [[1400, 1300], [1200], [1000, 900]])
         XCTAssertEqual(dive.profile.first?.tankPressures.map(\.tank), [0, 1])
 
         XCTAssertEqual(dive.tanks.count, 2)
         XCTAssertEqual(dive.tanks.map { (($0.beginPressure ?? 0) / psiPerUnit).rounded() }, [1400, 1300])
         XCTAssertEqual(dive.tanks.map { (($0.endPressure ?? 0) / psiPerUnit).rounded() }, [1000, 900])
+    }
+
+    /// Intent: A Shearwater stops sending these the moment it loses the
+    /// transmitter or the diver bails out to open circuit. Repeating the last
+    /// reading would show a tank pressure nobody measured, as if it were live.
+    func testReadingsThatStopAreNotRepeated() throws {
+        let dive = try parse(SyntheticShearwaterDive(samples: [
+            .init(depth: 20, tank1: 1400, closedCircuit: true, averagePPO2: 120, cells: (119, 120, 121), setpoint: 130),
+            .init(depth: 20)
+        ], diveMode: 0))
+
+        XCTAssertEqual(dive.profile.count, 2)
+        XCTAssertFalse(dive.profile[0].tankPressures.isEmpty)
+        XCTAssertFalse(dive.profile[0].ppo2Readings.isEmpty)
+        XCTAssertEqual(dive.profile[0].setpoint ?? 0, 1.3, accuracy: 0.001)
+
+        XCTAssertEqual(dive.profile[1].tankPressures, [])
+        XCTAssertEqual(dive.profile[1].ppo2Readings, [])
+        XCTAssertNil(dive.profile[1].setpoint)
+        XCTAssertEqual(dive.profile[1].temperature, 20)
     }
 
     /// Intent: Shearwater does not say what a tank holds or how big it is.
@@ -288,5 +308,46 @@ final class MissingFieldTests: XCTestCase {
         XCTAssertNil(dive.maxCNS)
         XCTAssertNil(dive.surfaceTemperature)
         XCTAssertNil(dive.location)
+    }
+}
+
+// MARK: - Dive Date Tests
+
+/// Intent: A computer whose clock was never set can store month 0. Turning
+/// that into some other real date would file the dive under the wrong day
+/// without anyone noticing.
+
+final class DiveDateTests: XCTestCase {
+
+    /// Parses a Deepblu dive, whose header holds the date as plain numbers.
+    private func parse(month: UInt8, day: UInt8, hour: UInt8 = 9, minute: UInt8 = 30) throws -> DiveData {
+        var header = [UInt8](repeating: 0, count: 36)
+        header[2] = 2
+        header.replaceSubrange(6..<12, with: [0xEA, 0x07, day, month, minute, hour]) // 2026
+        return try GenericParser.parseDiveData(
+            family: .deepbluCosmiq, model: 0, diveNumber: 1,
+            diveData: header, dataSize: header.count, fingerprint: nil, context: nil
+        )
+    }
+
+    func testDatesThatDoNotExistAreRefused() throws {
+        XCTAssertNoThrow(try parse(month: 6, day: 14))
+        for (month, day) in [(0, 14), (13, 14), (6, 0), (6, 31), (2, 29), (255, 255)] as [(UInt8, UInt8)] {
+            XCTAssertThrowsError(try parse(month: month, day: day), "\(day)/\(month)") {
+                guard case GenericParser.ParserError.invalidParameters = $0 else { return XCTFail("\($0)") }
+            }
+        }
+        XCTAssertThrowsError(try parse(month: 6, day: 14, hour: 24))
+        XCTAssertThrowsError(try parse(month: 6, day: 14, minute: 60))
+    }
+
+    /// Intent: A dive computer's clock does not skip an hour when summer time
+    /// starts, so a reading inside the skipped hour is a real dive.
+    func testTimeSkippedBySummerTimeIsAccepted() throws {
+        let original = NSTimeZone.default
+        defer { NSTimeZone.default = original }
+        NSTimeZone.default = TimeZone(identifier: "America/New_York")!
+
+        XCTAssertNoThrow(try parse(month: 3, day: 8, hour: 2, minute: 30))
     }
 }

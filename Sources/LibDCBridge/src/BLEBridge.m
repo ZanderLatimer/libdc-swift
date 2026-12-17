@@ -3,6 +3,7 @@
 #import <Foundation/Foundation.h>
 #include <libdivecomputer/ble.h>
 #include <limits.h>
+#include <objc/runtime.h>
 #include <os/lock.h>
 #include <string.h>
 
@@ -167,6 +168,16 @@ dc_status_t ble_set_timeout(ble_object_t *io, int timeout) {
     return DC_STATUS_SUCCESS;
 }
 
+/// Whether the manager has an optional method that a driver needs. Logs its
+/// absence, because the driver's failure looks like an unsupported computer.
+static bool implements(BLEManager manager, SEL method) {
+    if ([manager respondsToSelector:method]) {
+        return true;
+    }
+    bridge_log(DC_LOGLEVEL_WARNING, "This computer needs a method the BLE manager does not implement: %s", sel_getName(method));
+    return false;
+}
+
 /// Copies text into a fixed-size buffer, cutting it short if needed and always
 /// terminating it.
 static dc_status_t copyText(const char *text, void *data, size_t size) {
@@ -182,7 +193,7 @@ static dc_status_t copyText(const char *text, void *data, size_t size) {
 /// it. The value must be exactly the size the driver expects.
 static dc_status_t readCharacteristic(ble_object_t *io, void *data, size_t size) {
     BLEManager manager = managerOf(io);
-    if (![manager respondsToSelector:@selector(readCharacteristic:)]) {
+    if (!implements(manager, @selector(readCharacteristic:))) {
         return DC_STATUS_UNSUPPORTED;
     }
     if (size < sizeof(dc_ble_uuid_t)) {
@@ -220,7 +231,7 @@ dc_status_t ble_ioctl(ble_object_t *io, unsigned int request, void *data, size_t
         return copyText(io->name, data, size);
 
     case DC_IOCTL_BLE_GET_PINCODE: {
-        if (![manager respondsToSelector:@selector(requestPINCode)]) {
+        if (!implements(manager, @selector(requestPINCode))) {
             return DC_STATUS_UNSUPPORTED;
         }
         NSString *code = [manager requestPINCode];
@@ -228,7 +239,7 @@ dc_status_t ble_ioctl(ble_object_t *io, unsigned int request, void *data, size_t
     }
 
     case DC_IOCTL_BLE_GET_ACCESSCODE: {
-        if (![manager respondsToSelector:@selector(storedAccessCode)]) {
+        if (!implements(manager, @selector(storedAccessCode))) {
             return DC_STATUS_UNSUPPORTED;
         }
         NSData *code = [manager storedAccessCode];
@@ -240,7 +251,7 @@ dc_status_t ble_ioctl(ble_object_t *io, unsigned int request, void *data, size_t
     }
 
     case DC_IOCTL_BLE_SET_ACCESSCODE:
-        if (![manager respondsToSelector:@selector(storeAccessCode:)]) {
+        if (!implements(manager, @selector(storeAccessCode:))) {
             return DC_STATUS_UNSUPPORTED;
         }
         [manager storeAccessCode:[NSData dataWithBytes:data length:size]];

@@ -376,6 +376,37 @@ final class ProfileGroupingTests: XCTestCase {
         XCTAssertEqual(profile[1].tts, 300)
     }
 
+    /// Intent: Drivers send 0 for a time the computer does not give. Shown as
+    /// it is, "0 minutes to the surface" at 30 metres is nonsense.
+    func testZeroDecoTimesMeanNotReported() {
+        let collector = SampleCollector()
+        var value = dc_sample_value_t()
+        collector.handle(DC_SAMPLE_TIME, time(0))
+        value.deco.type = DC_DECO_DECOSTOP.rawValue
+        value.deco.depth = 6
+        collector.handle(DC_SAMPLE_DECO, value)
+        collector.finish()
+
+        XCTAssertEqual(collector.profile.first?.decoStop, 6)
+        XCTAssertNil(collector.profile.first?.decoTime)
+        XCTAssertNil(collector.profile.first?.tts)
+    }
+
+    /// Intent: A no-stop limit of 0 is a real warning on most computers, but
+    /// the Oceans S1 driver sends it for every sample because the computer
+    /// gives no limit. Diver would show a whole dive with no time left.
+    func testZeroNoStopLimitIsKeptExceptForOceans() {
+        func limit(_ family: DeviceConfiguration.DeviceFamily) -> UInt32? {
+            let collector = SampleCollector(family: family)
+            collector.handle(DC_SAMPLE_TIME, time(0))
+            collector.handle(DC_SAMPLE_DECO, dc_sample_value_t()) // NDL, 0
+            collector.finish()
+            return collector.profile.first?.ndl
+        }
+        XCTAssertEqual(limit(.shearwaterPetrel), 0)
+        XCTAssertNil(limit(.oceansS1))
+    }
+
     /// Intent: Every event a computer can record reaches Diver as its own
     /// kind. One left out is a warning the diver was given and cannot review;
     /// a swapped safety stop would mislabel a required stop as optional.

@@ -521,6 +521,18 @@ final class DeviceLogTests: XCTestCase {
         XCTAssertTrue(dumps.allSatisfy { $0.level == .debug })
     }
 
+    /// Intent: An app that has not implemented a method some computers need gets
+    /// "unsupported", which looks like an unsupported computer. The log has to
+    /// say which it was.
+    func testMissingManagerMethodIsNamed() {
+        record(level: .warning)
+        let object = createBLEObject()
+        defer { freeBLEObject(object) }
+        var buffer = [UInt8](repeating: 0, count: 7)
+        XCTAssertEqual(ble_ioctl(object, DriverRequest.pinCode, &buffer, 7), DC_STATUS_UNSUPPORTED)
+        XCTAssertTrue(messages.contains { $0.text.contains("requestPINCode") }, "\(messages)")
+    }
+
     func testNothingIsDeliveredOnceTheHandlerIsRemoved() {
         record(level: .debug)
         DeviceLog.setHandler(nil)

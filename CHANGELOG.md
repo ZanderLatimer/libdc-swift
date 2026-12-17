@@ -34,6 +34,8 @@ Changes in this fork since upstream's 1.4.1.
 - Profile readings were one sample late, and the last sample was lost
 - Computers were identified as another model, some with the wrong driver
 - The computer's own dive time, depths and time zone were ignored
+- Tank pressure, PPO2 and setpoint were repeated after a Shearwater lost them
+- Dates that do not exist were turned into other dates
 
 ### Removed
 - Bluetooth scanning, the download manager and the SwiftUI layer

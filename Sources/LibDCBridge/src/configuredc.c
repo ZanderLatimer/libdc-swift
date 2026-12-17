@@ -504,6 +504,11 @@ static const struct name_pattern name_patterns[] = {
     { "Puck4", "Mares", "Puck 4", MATCH_PREFIX },
     { "Puck Lite", "Mares", "Puck Lite", MATCH_PREFIX },
     { "Puck Pro U", "Mares", "Puck Pro Ultra", MATCH_PREFIX },
+    { "Puck Pro EZ", "Mares", "Puck Pro EZ", MATCH_PREFIX },
+    { "Puck Air", "Mares", "Puck Air 2", MATCH_PREFIX },
+    // Older Pucks connect through a "Mares bluelink pro" adapter, so any other
+    // name starting "Puck" is a recent one
+    { "Puck", "Mares", "Puck 4", MATCH_PREFIX },
     
     // Cressi dive computers
     { "CARESIO_", "Cressi", "Cartesio", MATCH_PREFIX },
@@ -520,6 +525,7 @@ static const struct name_pattern name_patterns[] = {
     { "OSTC s#", "Heinrichs Weikamp", "OSTC Sport", MATCH_PREFIX },
     { "OSTC s ", "Heinrichs Weikamp", "OSTC Sport", MATCH_PREFIX },
     { "OSTC 4-", "Heinrichs Weikamp", "OSTC 4", MATCH_PREFIX },
+    { "OSTC 5", "Heinrichs Weikamp", "OSTC 5", MATCH_PREFIX },
     { "OSTC", "Heinrichs Weikamp", "OSTC 2", MATCH_PREFIX },
     
     // Deepblu dive computers

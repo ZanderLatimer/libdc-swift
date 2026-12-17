@@ -32,27 +32,27 @@ main thread.
 
 ```swift
 import Clibdivecomputer
+import Foundation
 import LibDCBridge
 import LibDCBridge.CoreBluetoothManagerProtocol
 import LibDCSwift
 
-/// Downloads every dive, newest first.
+/// Downloads every dive, newest first, with a count of any that could not be
+/// parsed.
 func downloadDives(
     name: String, address: String,
     using manager: any CoreBluetoothManagerProtocol,
     cancellation: DeviceCancellation
-) throws -> [DiveData] {
+) throws -> (dives: [DiveData], unreadable: Int) {
     final class Download {
-        var dives: [DiveData] = []
-        var error: (any Error)?
         let family: DeviceConfiguration.DeviceFamily
-        let model: UInt32
-        let context: OpaquePointer?
+        let device: UnsafeMutablePointer<device_data_t>
+        var dives: [DiveData] = []
+        var unreadable = 0
 
-        init(family: DeviceConfiguration.DeviceFamily, model: UInt32, context: OpaquePointer?) {
+        init(family: DeviceConfiguration.DeviceFamily, device: UnsafeMutablePointer<device_data_t>) {
             self.family = family
-            self.model = model
-            self.context = context
+            self.device = device
         }
     }
 
@@ -67,30 +67,31 @@ func downloadDives(
     )
     defer { DeviceConfiguration.closeDevice(device) }
 
-    let download = Download(family: family, model: model, context: device.pointee.context)
+    let download = Download(family: family, device: device)
     let status = withExtendedLifetime(download) {
         dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
             guard let data, let userdata else { return 0 }
             let download = Unmanaged<Download>.fromOpaque(userdata).takeUnretainedValue()
-            do {
-                download.dives.append(try GenericParser.parseDiveData(
-                    family: download.family, model: download.model,
-                    diveNumber: download.dives.count + 1,
-                    diveData: data, dataSize: Int(size),
-                    fingerprint: fingerprint.map { Data(bytes: $0, count: Int(fingerprintSize)) },
-                    context: download.context
-                ))
-                return 1 // Carry on with the next dive
-            } catch {
-                download.error = error
-                return 0 // Stop
+            let dive = try? GenericParser.parseDiveData(
+                family: download.family,
+                // What the computer says it is, which its name may not
+                model: download.device.pointee.devinfo.model,
+                diveNumber: download.dives.count + 1,
+                diveData: data, dataSize: Int(size),
+                fingerprint: fingerprint.map { Data(bytes: $0, count: Int(fingerprintSize)) },
+                context: download.device.pointee.context
+            )
+            if let dive {
+                download.dives.append(dive)
+            } else {
+                download.unreadable += 1
             }
+            return 1 // Carry on with the next dive; 0 stops
         }, Unmanaged.passUnretained(download).toOpaque())
     }
 
-    if let error = download.error { throw error }
     if let error = DeviceConfiguration.DeviceError(status: status) { throw error }
-    return download.dives
+    return (download.dives, download.unreadable)
 }
 ```
 

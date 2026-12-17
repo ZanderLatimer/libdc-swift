@@ -38,7 +38,8 @@ typedef struct {
     unsigned int fsize;
     void *fingerprint_context;  // Context to pass to lookup function
     // Returns the newest known dive's fingerprint, or NULL. The buffer must come
-    // from malloc; ownership passes to this structure.
+    // from malloc; ownership passes to this structure. Look it up by serial:
+    // device_type can name another product with the same model number.
     unsigned char *(*lookup_fingerprint)(void *context, const char *device_type, const char *serial, size_t *size);
     
     // device identification
