@@ -48,6 +48,7 @@ Changes in this fork since upstream's 1.4.1.
 - Divesoft setpoints and headings, Geo Air gases, and Apeks DSX helium and water
   type were wrong
 - Aqualung i330R and Apeks DSX: damaged packets are asked for again
+- Damaged Suunto, Mares and Scubapro dives could be read past their end
 - A heading was repeated on every point after the one it was recorded at
 - Damaged dives could use all memory, read past their end, or produce a tank
   that cannot be saved as JSON

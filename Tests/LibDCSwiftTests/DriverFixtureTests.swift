@@ -24,7 +24,7 @@ final class DriverFixtureTests: XCTestCase {
         let family: DeviceConfiguration.DeviceFamily
         let index: Int
         let model: UInt32
-        let bytes: [UInt8]
+        var bytes: [UInt8]
     }
 
     private var savedTimeZone: TimeZone?
@@ -117,5 +117,19 @@ final class DriverFixtureTests: XCTestCase {
             }
         }
         XCTAssertEqual(parsed, Set(DeviceConfiguration.DeviceFamily.allCases), "Every family has an input that parses")
+    }
+
+    /// Intent: A lost connection can end a dive anywhere. No driver may read
+    /// beyond what arrived. The result does not matter, only that the address
+    /// sanitiser finds nothing.
+    func testNoDriverReadsPastTheEndOfAShortenedDive() throws {
+        for input in try inputs() {
+            for length in stride(from: 0, to: input.bytes.count, by: max(1, input.bytes.count / 64)) {
+                var shortened = input
+                // An array of exactly this size, so that reading past it shows
+                shortened.bytes = Array(input.bytes[..<length])
+                _ = try? parse(shortened)
+            }
+        }
     }
 }

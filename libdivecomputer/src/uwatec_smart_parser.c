@@ -1087,7 +1087,7 @@ uwatec_smart_parse (uwatec_smart_parser_t *parser, dc_sample_callback_t callback
 			offset += 8;
 			break;
 		case MISC:
-			if (value < 1 || offset + value - 1 > size) {
+			if (value < 1 || offset >= size || offset + value - 1 > size) {
 				ERROR (abstract->context, "Incomplete sample data.");
 				return DC_STATUS_DATAFORMAT;
 			}

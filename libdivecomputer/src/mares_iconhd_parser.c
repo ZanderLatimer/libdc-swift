@@ -923,6 +923,7 @@ mares_iconhd_foreach (dc_parser_t *abstract, dc_sample_callback_t callback, void
 		dc_sample_value_t sample = {0};
 
 		if (parser->model == SMARTAPNEA) {
+			if (offset + parser->samplesize > abstract->size) return DC_STATUS_DATAFORMAT;
 			unsigned int DC_ATTR_UNUSED maxdepth = array_uint16_le (data + offset + 0);
 			unsigned int divetime = array_uint16_le (data + offset + 2);
 			unsigned int surftime = array_uint16_le (data + offset + 4);
@@ -941,6 +942,7 @@ mares_iconhd_foreach (dc_parser_t *abstract, dc_sample_callback_t callback, void
 
 			unsigned int count = divetime * parser->samplerate;
 			for (unsigned int i = 0; i < count; ++i) {
+				if (offset + 2 > abstract->size) return DC_STATUS_DATAFORMAT;
 				// Time (seconds).
 				time += parser->interval;
 				sample.time = time;

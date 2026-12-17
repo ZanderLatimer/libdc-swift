@@ -372,7 +372,7 @@ static int traverse_entry(suunto_eonsteel_parser_t *eon, const unsigned char *p,
 
 	// First two bytes: zero and text length
 	if (p[0]) {
-		HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "next", p, 8);
+		HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "next", p, size < 8 ? size : 8);
 		ERROR(eon->base.context, "Bad dive entry (%02x)", p[0]);
 		return -1;
 	}
@@ -380,17 +380,23 @@ static int traverse_entry(suunto_eonsteel_parser_t *eon, const unsigned char *p,
 
 	name = p + 2;
 	if (textlen == 0xff) {
+		if (size < 6)
+			return -1;
 		textlen = array_uint32_le(name);
 		name += 4;
 	}
 
 	// Two bytes of 'type' followed by the name/descriptor, followed by the data
+	if (textlen < 4 || textlen > one_past_end - name || name[textlen - 1] != 0) {
+		ERROR(eon->base.context, "Bad type descriptor size (%d)", textlen);
+		return -1;
+	}
 	data = name + textlen;
 	id = array_uint16_le(name);
 	name += 2;
 
 	if (*name != '<') {
-		HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "bad", p, 16);
+		HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "bad", p, size < 16 ? size : 16);
 		return -1;
 	}
 
@@ -402,6 +408,8 @@ static int traverse_entry(suunto_eonsteel_parser_t *eon, const unsigned char *p,
 		const unsigned char *begin = end;
 		unsigned int type = *end++;
 		unsigned int len;
+		if (one_past_end - end < (type == 0xff ? 3 : 1))
+			return -1;
 		if (type == 0xff) {
 			type = array_uint16_le(end);
 			end += 2;
@@ -411,14 +419,20 @@ static int traverse_entry(suunto_eonsteel_parser_t *eon, const unsigned char *p,
 		// I've never actually seen this case yet..
 		// Just assuming from the other cases.
 		if (len == 0xff) {
-			HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "len-ff", end, 8);
+			if (one_past_end - end < 4)
+				return -1;
 			len = array_uint32_le(end);
 			end += 4;
 		}
 
+		if (len > one_past_end - end) {
+			ERROR(eon->base.context, "Bad entry size (%u)", len);
+			return -1;
+		}
+
 		if (type >= MAXTYPE || !eon->type_desc[type].desc) {
-			HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "last", last, 16);
-			HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "this", begin, 16);
+			HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "last", last, one_past_end - last < 16 ? one_past_end - last : 16);
+			HEXDUMP(eon->base.context, DC_LOGLEVEL_DEBUG, "this", begin, one_past_end - begin < 16 ? one_past_end - begin : 16);
 		} else {
 			rc = callback(type, eon->type_desc+type, end, len, user);
 			if (rc < 0)
@@ -981,7 +995,13 @@ static int traverse_samples(unsigned short type, const struct type_desc *desc, c
 	info->ceiling = 0.0;
 
 	for (i = 0; i < EON_MAX_GROUP; i++) {
-		unsigned int bytes = handle_sample_type(desc, info, desc->type[i], data);
+		// Values are at most 4 bytes. A shorter one is read as if padded with
+		// zeros, and is the last one read from the entry.
+		unsigned char tail[4] = {0};
+		if (len < sizeof(tail))
+			memcpy(tail, data, len);
+
+		unsigned int bytes = handle_sample_type(desc, info, desc->type[i], len < sizeof(tail) ? tail : data);
 
 		if (!bytes)
 			break;
@@ -1415,6 +1435,14 @@ static int traverse_dynamic_fields(suunto_eonsteel_parser_t *eon, const struct t
 {
 	const char *name = desc->desc;
 
+	// The fields below are numbers of up to 4 bytes and short strings. Read
+	// a shorter value as if padded with zeros.
+	unsigned char padded[32] = {0};
+	if (len < (int) sizeof(padded)) {
+		memcpy(padded, data, len);
+		data = padded;
+	}
+
 	if (!strncmp(name, "sml.", 4)) {
 		name += 4;
 		if (!strncmp(name, "DeviceLog.", 10)) {
@@ -1441,14 +1469,20 @@ static int traverse_sample_fields(suunto_eonsteel_parser_t *eon, const struct ty
 	for (i = 0; i < EON_MAX_GROUP; i++) {
 		enum eon_sample type = desc->type[i];
 
+		// Both fields below are 2 bytes
+		if (len < 2)
+			break;
+
 		switch (type) {
 		case ES_dtime:
 			add_time_field(eon, array_uint16_le(data));
 			data += 2;
+			len -= 2;
 			continue;
 		case ES_depth:
 			set_depth_field(eon, array_uint16_le(data));
 			data += 2;
+			len -= 2;
 			continue;
 		default:
 			break;
