@@ -1,58 +1,56 @@
 import XCTest
 import Foundation
-import Clibdivecomputer
 
 @testable import LibDCSwift
 
 // MARK: - DiveEvent Tests
 
-/// Intent: DiveEvent represents safety-critical occurrences during a dive.
-/// Each case must be distinguishable (Hashable), and the description must
-/// communicate the event clearly to the user. Associated values like
-/// safetyStop(mandatory:) must preserve their semantics.
+/// Intent: Events are safety-relevant, so each kind needs its own clear
+/// wording: two kinds that read the same cannot be told apart in a logbook.
 
-class DiveEventTests: XCTestCase {
+final class DiveEventTests: XCTestCase {
 
-    func testSafetyStopMandatoryIsDistinct() {
-        let voluntary = DiveEvent.safetyStop(mandatory: false)
-        let mandatory = DiveEvent.safetyStop(mandatory: true)
-        XCTAssertNotEqual(voluntary, mandatory,
-            "Mandatory and voluntary safety stops are different events with different implications")
+    func testEveryKindHasItsOwnDescription() {
+        let descriptions = DiveEvent.Kind.allCases.map(\.description)
+        XCTAssertFalse(descriptions.contains(""))
+        XCTAssertEqual(Set(descriptions).count, DiveEvent.Kind.allCases.count)
     }
 
-    func testAllEventsAreHashable() {
-        let events: Set<DiveEvent> = [
-            .ascent, .violation, .decoStop, .gasChange,
-            .bookmark, .safetyStop(mandatory: false),
-            .safetyStop(mandatory: true), .ceiling, .po2, .deepStop
-        ]
-        XCTAssertEqual(events.count, 10, "All event cases should be distinct in a Set")
-    }
-
-    func testEventDescriptionsAreNonEmpty() {
-        let events: [DiveEvent] = [
-            .ascent, .violation, .decoStop, .gasChange,
-            .bookmark, .safetyStop(mandatory: false),
-            .safetyStop(mandatory: true), .ceiling, .po2, .deepStop
-        ]
-        for event in events {
-            XCTAssertFalse(event.description.isEmpty, "\(event) should have a description")
-        }
+    func testPhasesOfTheSameKindAreDistinct() {
+        XCTAssertNotEqual(DiveEvent(.safetyStop, phase: .begin), DiveEvent(.safetyStop, phase: .end))
     }
 }
 
 // MARK: - DiveData Tests
 
-/// Intent: DiveData is the primary output of the parsing pipeline.
-/// Each parsed dive gets a unique identity (for SwiftUI lists etc.),
-/// and the initializer must faithfully store all provided fields.
+/// Intent: DiveData is what Diver stores and compares, so it must keep every
+/// value it is given and survive being saved and loaded.
 
 final class DiveDataTests: XCTestCase {
 
-    func testDiveDataHasUniqueIdentity() {
-        let a = makeDiveData(number: 1)
-        let b = makeDiveData(number: 2)
-        XCTAssertNotEqual(a.id, b.id, "Each DiveData must have a unique ID")
+    /// Intent: Diver will save dives and read them back. A value lost on the
+    /// way would change the logbook without any error.
+    func testDiveSurvivesEncodingAndDecoding() throws {
+        let dive = DiveData(
+            number: 3, fingerprint: Data([1, 2, 3]), datetime: Date(timeIntervalSince1970: 1_700_000_000),
+            timeZoneOffset: 3600, maxDepth: 30, avgDepth: 15, divetime: 1800,
+            profile: [DiveProfilePoint(
+                time: 10, depth: 5, temperature: 20,
+                tankPressures: [TankPressure(tank: 0, pressure: 200)],
+                ppo2Readings: [PPO2Reading(sensor: nil, value: 1.3), PPO2Reading(sensor: 0, value: 1.2)],
+                events: [DiveEvent(.safetyStop, phase: .begin, value: 2)], ndl: 600, cns: 4
+            )],
+            gasMixes: [GasMix(helium: 0.45, oxygen: 0.18, nitrogen: 0.37, usage: .diluent)],
+            tanks: [.init(volume: 12, workingPressure: 232, beginPressure: 200, endPressure: 50, gasMix: 0, usage: .sidemount)],
+            salinity: .init(water: .salt, density: 1025), atmospheric: 1.013,
+            surfaceTemperature: 22, minTemperature: 18, maxTemperature: 22,
+            diveMode: .closedCircuit, decoModel: .init(type: .buhlmann, conservatism: 0, gfLow: 30, gfHigh: 70),
+            location: .init(latitude: 27.5, longitude: -80.3), maxCNS: 12
+        )
+        let decoded = try JSONDecoder().decode(DiveData.self, from: JSONEncoder().encode(dive))
+
+        XCTAssertEqual(decoded, dive)
+        XCTAssertEqual(decoded.hashValue, dive.hashValue)
     }
 
     func testDiveDataStoresAllFields() {
@@ -147,7 +145,7 @@ final class DiveProfilePointTests: XCTestCase {
         XCTAssertEqual(point.time, 60.0)
         XCTAssertEqual(point.depth, 15.0)
         XCTAssertNil(point.temperature)
-        XCTAssertNil(point.pressure)
+        XCTAssertTrue(point.tankPressures.isEmpty)
         XCTAssertTrue(point.events.isEmpty)
     }
 
@@ -155,36 +153,10 @@ final class DiveProfilePointTests: XCTestCase {
         let point = DiveProfilePoint(
             time: 120.0,
             depth: 25.0,
-            events: [.ascent, .decoStop]
+            events: [DiveEvent(.ascent), DiveEvent(.decoStop)]
         )
         XCTAssertEqual(point.events.count, 2)
-        XCTAssertTrue(point.events.contains(.ascent))
-    }
-}
-
-// MARK: - SampleData Tests
-
-/// Intent: SampleData is the mutable scratch pad used during parsing.
-/// Its defaults must be sensible: zero depth, temperature summaries unknown
-/// until a reading arrives, empty collections.
-
-final class SampleDataTests: XCTestCase {
-
-    func testDefaultsAreSensible() {
-        let data = SampleData()
-        XCTAssertEqual(data.depth, 0)
-        XCTAssertEqual(data.time, 0)
-        XCTAssertEqual(data.maxDepth, 0)
-        XCTAssertNil(data.tempMinimum,
-            "tempMinimum must be unknown until a reading arrives, never a placeholder value")
-        XCTAssertNil(data.tempMaximum,
-            "tempMaximum must be unknown until a reading arrives, never a placeholder value")
-        XCTAssertNil(data.tempSurface,
-            "tempSurface must be unknown until a reading arrives; 0 °C is a real reading")
-        XCTAssertTrue(data.profile.isEmpty)
-        XCTAssertTrue(data.gasMixes.isEmpty)
-        XCTAssertTrue(data.pressure.isEmpty)
-        XCTAssertTrue(data.tanks.isEmpty)
+        XCTAssertTrue(point.events.contains(DiveEvent(.ascent)))
     }
 }
 
@@ -197,7 +169,7 @@ final class SampleDataTests: XCTestCase {
 final class GasMixTests: XCTestCase {
 
     func testAirMixPercentages() {
-        let air = GasMix(helium: 0.0, oxygen: 0.21, nitrogen: 0.79, usage: DC_USAGE_NONE)
+        let air = GasMix(helium: 0.0, oxygen: 0.21, nitrogen: 0.79, usage: .none)
         XCTAssertEqual(air.oxygen, 0.21, accuracy: 0.001)
         XCTAssertEqual(air.nitrogen, 0.79, accuracy: 0.001)
         XCTAssertEqual(air.helium, 0.0, accuracy: 0.001)
@@ -205,7 +177,7 @@ final class GasMixTests: XCTestCase {
 
     func testTrimixPercentages() {
         // 18/45 trimix: 18% O2, 45% He, 37% N2
-        let trimix = GasMix(helium: 0.45, oxygen: 0.18, nitrogen: 0.37, usage: DC_USAGE_NONE)
+        let trimix = GasMix(helium: 0.45, oxygen: 0.18, nitrogen: 0.37, usage: .none)
         XCTAssertEqual(trimix.oxygen, 0.18, accuracy: 0.001)
         XCTAssertEqual(trimix.helium, 0.45, accuracy: 0.001)
         let total = trimix.oxygen + trimix.helium + trimix.nitrogen
@@ -214,11 +186,11 @@ final class GasMixTests: XCTestCase {
     }
 
     func testUsageFieldIsPreserved() {
-        let decoO2 = GasMix(helium: 0.0, oxygen: 1.0, nitrogen: 0.0, usage: DC_USAGE_OXYGEN)
-        XCTAssertEqual(decoO2.usage, DC_USAGE_OXYGEN)
+        let decoO2 = GasMix(helium: 0.0, oxygen: 1.0, nitrogen: 0.0, usage: .oxygen)
+        XCTAssertEqual(decoO2.usage, .oxygen)
 
-        let diluent = GasMix(helium: 0.0, oxygen: 0.21, nitrogen: 0.79, usage: DC_USAGE_DILUENT)
-        XCTAssertEqual(diluent.usage, DC_USAGE_DILUENT)
+        let diluent = GasMix(helium: 0.0, oxygen: 0.21, nitrogen: 0.79, usage: .diluent)
+        XCTAssertEqual(diluent.usage, .diluent)
     }
 }
 
@@ -235,28 +207,6 @@ private func makeDiveData(
         datetime: Date(),
         maxDepth: maxDepth,
         avgDepth: avgDepth,
-        divetime: divetime,
-        profile: [],
-        tankPressure: [],
-        gasMix: nil,
-        gasMixCount: nil,
-        gasMixes: nil,
-        salinity: nil,
-        atmospheric: nil,
-        surfaceTemperature: nil,
-        minTemperature: nil,
-        maxTemperature: nil,
-        tankCount: nil,
-        tanks: nil,
-        diveMode: .openCircuit,
-        decoModel: nil,
-        location: nil,
-        rbt: nil,
-        heartbeat: nil,
-        bearing: nil,
-        setpoint: nil,
-        ppo2Readings: [],
-        cns: nil,
-        decoStop: nil
+        divetime: divetime
     )
 }

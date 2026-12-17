@@ -6,9 +6,9 @@ import XCTest
 /// Intent: Diver builds in Swift 6 with the main actor as its default
 /// isolation, and libdivecomputer work must run off the main thread. Every
 /// parsed value therefore crosses from a background task to the main actor,
-/// which Swift 6 only allows for `Sendable` types. This package builds in
-/// Swift 5 mode, so its own compiler does not require the conformance — a
-/// missing one only shows up as a build failure in Diver (LDC-002).
+/// which Swift 6 only allows for `Sendable` types. This package never moves
+/// them between threads itself, so its own compiler does not require the
+/// conformance, and a missing one only shows up as a build failure in Diver.
 ///
 /// The check is made at compile time: `assertSendable` only accepts a
 /// `Sendable` type, so removing a conformance stops this file compiling.
@@ -21,8 +21,7 @@ final class SendableConformanceTests: XCTestCase {
     func testDiveModelsAreSendable() {
         assertSendable(DiveData.self)
         assertSendable(DiveData.Tank.self)
-        assertSendable(DiveData.Tank.Usage.self)
-        assertSendable(DiveData.DecoStop.self)
+        assertSendable(DiveData.Salinity.self)
         assertSendable(DiveData.Location.self)
         assertSendable(DiveData.DiveMode.self)
         assertSendable(DiveData.DecoModel.self)
@@ -30,17 +29,14 @@ final class SendableConformanceTests: XCTestCase {
         assertSendable(DiveProfilePoint.self)
         assertSendable(DiveEvent.self)
         assertSendable(GasMix.self)
+        assertSendable(GasUsage.self)
+        assertSendable(TankPressure.self)
+        assertSendable(PPO2Reading.self)
     }
 
     func testDeviceConfigurationTypesAreSendable() {
         assertSendable(DeviceConfiguration.DeviceFamily.self)
         assertSendable(DeviceConfiguration.ComputerModel.self)
-    }
-
-    func testSampleDataTypesAreSendable() {
-        assertSendable(SampleData.self)
-        assertSendable(SampleData.Event.self)
-        assertSendable(SampleData.DecoData.self)
     }
 
     func testParserErrorIsSendable() {

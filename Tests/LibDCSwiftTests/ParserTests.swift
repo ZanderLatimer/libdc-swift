@@ -26,6 +26,7 @@ class GenericParserErrorTests: XCTestCase {
                 diveNumber: 1,
                 diveData: [UInt8](garbage),
                 dataSize: garbage.count,
+                fingerprint: nil,
                 context: nil
             )
         ) { error in
@@ -54,6 +55,7 @@ class GenericParserErrorTests: XCTestCase {
                 diveNumber: 1,
                 diveData: [UInt8](empty),
                 dataSize: 0,
+                fingerprint: nil,
                 context: nil
             )
         )
@@ -99,17 +101,19 @@ final class ProfileGroupingTests: XCTestCase {
         return value
     }
 
-    private func event(_ type: parser_sample_event_t) -> dc_sample_value_t {
+    private func event(_ type: parser_sample_event_t, flags: parser_sample_flags_t = SAMPLE_FLAGS_NONE, value number: UInt32 = 0) -> dc_sample_value_t {
         var value = dc_sample_value_t()
         value.event.type = type.rawValue
+        value.event.flags = flags.rawValue
+        value.event.value = number
         return value
     }
 
     /// Feeds one sample (a time reading followed by a depth reading) to the
     /// collector.
-    private func feedSample(_ wrapper: GenericParser.SampleDataWrapper, time seconds: Double, depth metres: Double) {
-        wrapper.handle(DC_SAMPLE_TIME, time(seconds))
-        wrapper.handle(DC_SAMPLE_DEPTH, depth(metres))
+    private func feedSample(_ collector: SampleCollector, time seconds: Double, depth metres: Double) {
+        collector.handle(DC_SAMPLE_TIME, time(seconds))
+        collector.handle(DC_SAMPLE_DEPTH, depth(metres))
     }
 
     // MARK: - Readings belong to their own sample
@@ -117,65 +121,65 @@ final class ProfileGroupingTests: XCTestCase {
     /// Intent: The depth, temperature and pressure a computer recorded at 10 s
     /// must be plotted at 10 s, not at the next sample's time.
     func testReadingsAfterATimeReadingAppearOnThatTimesPoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.handle(DC_SAMPLE_TIME, time(0))
-        wrapper.handle(DC_SAMPLE_DEPTH, depth(3))
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(22))
-        wrapper.handle(DC_SAMPLE_PRESSURE, pressure(200))
-        wrapper.handle(DC_SAMPLE_TIME, time(10))
-        wrapper.handle(DC_SAMPLE_DEPTH, depth(6))
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(21))
-        wrapper.handle(DC_SAMPLE_PRESSURE, pressure(195))
-        wrapper.finish()
+        let collector = SampleCollector()
+        collector.handle(DC_SAMPLE_TIME, time(0))
+        collector.handle(DC_SAMPLE_DEPTH, depth(3))
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(22))
+        collector.handle(DC_SAMPLE_PRESSURE, pressure(200))
+        collector.handle(DC_SAMPLE_TIME, time(10))
+        collector.handle(DC_SAMPLE_DEPTH, depth(6))
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(21))
+        collector.handle(DC_SAMPLE_PRESSURE, pressure(195))
+        collector.finish()
 
-        let profile = wrapper.data.profile
+        let profile = collector.profile
         XCTAssertEqual(profile.count, 2)
         guard profile.count == 2 else { return }
         XCTAssertEqual(profile[0].time, 0)
         XCTAssertEqual(profile[0].depth, 3)
         XCTAssertEqual(profile[0].temperature, 22)
-        XCTAssertEqual(profile[0].pressure, 200)
+        XCTAssertEqual(profile[0].tankPressures, [TankPressure(tank: 0, pressure: 200)])
         XCTAssertEqual(profile[1].time, 10)
         XCTAssertEqual(profile[1].depth, 6)
         XCTAssertEqual(profile[1].temperature, 21)
-        XCTAssertEqual(profile[1].pressure, 195)
+        XCTAssertEqual(profile[1].tankPressures, [TankPressure(tank: 0, pressure: 195)])
     }
 
     /// Intent: A dive profile that starts at 0 m when the computer recorded
     /// 1.5 m misdraws the descent.
     func testFirstPointCarriesTheFirstSamplesDepth() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 1.5)
-        feedSample(wrapper, time: 10, depth: 4)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 1.5)
+        feedSample(collector, time: 10, depth: 4)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.first?.depth, 1.5)
+        XCTAssertEqual(collector.profile.first?.depth, 1.5)
     }
 
     /// Intent: The final sample — usually the surfacing — must not be dropped
     /// from the profile.
     func testFinishWritesOutTheLastSample() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        feedSample(wrapper, time: 10, depth: 5)
-        feedSample(wrapper, time: 20, depth: 0.5)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        feedSample(collector, time: 10, depth: 5)
+        feedSample(collector, time: 20, depth: 0.5)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.last?.time, 20)
-        XCTAssertEqual(wrapper.data.profile.last?.depth, 0.5)
+        XCTAssertEqual(collector.profile.last?.time, 20)
+        XCTAssertEqual(collector.profile.last?.depth, 0.5)
     }
 
     /// Intent: One recorded sample is one point on the chart — no extras and
     /// none missing.
     func testEachSampleProducesExactlyOnePoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
+        let collector = SampleCollector()
         for index in 0..<5 {
-            feedSample(wrapper, time: Double(index) * 10, depth: Double(index))
+            feedSample(collector, time: Double(index) * 10, depth: Double(index))
         }
-        wrapper.finish()
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.map(\.time), [0, 10, 20, 30, 40])
-        XCTAssertEqual(wrapper.data.profile.map(\.depth), [0, 1, 2, 3, 4])
+        XCTAssertEqual(collector.profile.map(\.time), [0, 10, 20, 30, 40])
+        XCTAssertEqual(collector.profile.map(\.depth), [0, 1, 2, 3, 4])
     }
 
     // MARK: - Events
@@ -184,57 +188,57 @@ final class ProfileGroupingTests: XCTestCase {
     /// It must not add a second point with the same time, which makes a line
     /// chart double back on itself.
     func testEventAttachesToItsSampleWithoutAddingAPoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        wrapper.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
-        feedSample(wrapper, time: 10, depth: 4)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
+        feedSample(collector, time: 10, depth: 4)
+        collector.finish()
 
-        let profile = wrapper.data.profile
+        let profile = collector.profile
         XCTAssertEqual(profile.count, 2)
         guard profile.count == 2 else { return }
-        XCTAssertEqual(profile[0].events, [.bookmark])
+        XCTAssertEqual(profile[0].events, [DiveEvent(.bookmark)])
         XCTAssertEqual(profile[1].events, [])
     }
 
     /// Intent: A computer can raise several warnings in one sample; all of
     /// them must reach Diver, in the order they were recorded.
     func testSeveralEventsInOneSampleAllAttachInOrder() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        wrapper.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
-        wrapper.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_ASCENT))
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_ASCENT))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.count, 1)
-        XCTAssertEqual(wrapper.data.profile.first?.events, [.bookmark, .ascent])
+        XCTAssertEqual(collector.profile.count, 1)
+        XCTAssertEqual(collector.profile.first?.events, [DiveEvent(.bookmark), DiveEvent(.ascent)])
     }
 
-    /// Intent: Event types the package does not represent are ignored rather
+    /// Intent: A placeholder event carries no meaning, so it is ignored rather
     /// than turned into an empty, duplicate point.
-    func testUnmappedEventAddsNeitherAPointNorAnEvent() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        wrapper.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_SURFACE))
-        wrapper.finish()
+    func testPlaceholderEventAddsNeitherAPointNorAnEvent() {
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_NONE))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.count, 1)
-        XCTAssertEqual(wrapper.data.profile.first?.events, [])
+        XCTAssertEqual(collector.profile.count, 1)
+        XCTAssertEqual(collector.profile.first?.events, [])
     }
 
     /// Intent: No driver checked sends an event before the first time
     /// reading, but if one does it belongs to the first sample — it must
     /// neither be lost nor create a stray point at 0 s.
     func testEventBeforeTheFirstTimeReadingAttachesToTheFirstPoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
-        feedSample(wrapper, time: 0, depth: 2)
-        feedSample(wrapper, time: 10, depth: 4)
-        wrapper.finish()
+        let collector = SampleCollector()
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_BOOKMARK))
+        feedSample(collector, time: 0, depth: 2)
+        feedSample(collector, time: 10, depth: 4)
+        collector.finish()
 
-        let profile = wrapper.data.profile
+        let profile = collector.profile
         XCTAssertEqual(profile.count, 2)
-        XCTAssertEqual(profile.first?.events, [.bookmark])
+        XCTAssertEqual(profile.first?.events, [DiveEvent(.bookmark)])
     }
 
     // MARK: - Behaviour the change must keep
@@ -242,59 +246,59 @@ final class ProfileGroupingTests: XCTestCase {
     /// Intent: Uwatec computers only send a temperature when it changes, so a
     /// sample without one must carry the last known value forward.
     func testReadingNotRepeatedBySampleCarriesForward() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 5)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(20))
-        feedSample(wrapper, time: 10, depth: 6)
-        feedSample(wrapper, time: 20, depth: 6)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 5)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(20))
+        feedSample(collector, time: 10, depth: 6)
+        feedSample(collector, time: 20, depth: 6)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.map(\.temperature), [20, 20, 20])
+        XCTAssertEqual(collector.profile.map(\.temperature), [20, 20, 20])
     }
 
     /// Intent: A dive with no samples yields an empty profile, not a single
     /// point at 0 s and 0 m.
     func testNoReadingsProducesAnEmptyProfile() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.finish()
+        let collector = SampleCollector()
+        collector.finish()
 
-        XCTAssertTrue(wrapper.data.profile.isEmpty)
+        XCTAssertTrue(collector.profile.isEmpty)
     }
 
     /// Intent: Finishing twice must not duplicate the final point.
     func testFinishTwiceDoesNotDuplicateTheLastPoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        feedSample(wrapper, time: 10, depth: 4)
-        wrapper.finish()
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        feedSample(collector, time: 10, depth: 4)
+        collector.finish()
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.map(\.time), [0, 10])
+        XCTAssertEqual(collector.profile.map(\.time), [0, 10])
     }
 
     /// Intent: A reading that arrives before the first time reading belongs
     /// to the first sample, the same as an event does.
     func testReadingBeforeTheFirstTimeReadingBelongsToTheFirstPoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(23))
-        feedSample(wrapper, time: 0, depth: 1)
-        wrapper.finish()
+        let collector = SampleCollector()
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(23))
+        feedSample(collector, time: 0, depth: 1)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.count, 1)
-        XCTAssertEqual(wrapper.data.profile.first?.temperature, 23)
+        XCTAssertEqual(collector.profile.count, 1)
+        XCTAssertEqual(collector.profile.first?.temperature, 23)
     }
 
     /// Intent: Drivers report time in milliseconds; profile times are seconds.
     /// Shearwater samples every 10 s, but other computers sample at fractions
     /// of a second.
     func testTimeIsConvertedFromMilliseconds() {
-        let wrapper = GenericParser.SampleDataWrapper()
+        let collector = SampleCollector()
         var value = dc_sample_value_t()
         value.time = 2500
-        wrapper.handle(DC_SAMPLE_TIME, value)
-        wrapper.finish()
+        collector.handle(DC_SAMPLE_TIME, value)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.profile.first?.time, 2.5)
+        XCTAssertEqual(collector.profile.first?.time, 2.5)
     }
 
     // MARK: - Reading and event mapping
@@ -303,33 +307,33 @@ final class ProfileGroupingTests: XCTestCase {
     /// point unchanged. CNS arrives as a fraction and is shown as a
     /// percentage.
     func testSensorReadingsReachThePoint() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.handle(DC_SAMPLE_TIME, time(0))
+        let collector = SampleCollector()
+        collector.handle(DC_SAMPLE_TIME, time(0))
         var value = dc_sample_value_t()
         value.ppo2.sensor = 0
         value.ppo2.value = 1.2
-        wrapper.handle(DC_SAMPLE_PPO2, value)
+        collector.handle(DC_SAMPLE_PPO2, value)
         value = dc_sample_value_t()
         value.setpoint = 1.3
-        wrapper.handle(DC_SAMPLE_SETPOINT, value)
+        collector.handle(DC_SAMPLE_SETPOINT, value)
         value = dc_sample_value_t()
         value.cns = 0.25
-        wrapper.handle(DC_SAMPLE_CNS, value)
+        collector.handle(DC_SAMPLE_CNS, value)
         value = dc_sample_value_t()
         value.gasmix = 2
-        wrapper.handle(DC_SAMPLE_GASMIX, value)
+        collector.handle(DC_SAMPLE_GASMIX, value)
         value = dc_sample_value_t()
         value.rbt = 45
-        wrapper.handle(DC_SAMPLE_RBT, value)
+        collector.handle(DC_SAMPLE_RBT, value)
         value = dc_sample_value_t()
         value.heartbeat = 72
-        wrapper.handle(DC_SAMPLE_HEARTBEAT, value)
+        collector.handle(DC_SAMPLE_HEARTBEAT, value)
         value = dc_sample_value_t()
         value.bearing = 270
-        wrapper.handle(DC_SAMPLE_BEARING, value)
-        wrapper.finish()
+        collector.handle(DC_SAMPLE_BEARING, value)
+        collector.finish()
 
-        guard let point = wrapper.data.profile.first else {
+        guard let point = collector.profile.first else {
             return XCTFail("Expected one profile point")
         }
         XCTAssertEqual(point.po2, 1.2)
@@ -344,23 +348,23 @@ final class ProfileGroupingTests: XCTestCase {
     /// Intent: The deco reading is either a no-decompression limit or a
     /// required stop; Diver shows one or the other, never both.
     func testDecoReadingMapsToNdlOrDecoStop() {
-        let wrapper = GenericParser.SampleDataWrapper()
+        let collector = SampleCollector()
         var value = dc_sample_value_t()
-        wrapper.handle(DC_SAMPLE_TIME, time(0))
+        collector.handle(DC_SAMPLE_TIME, time(0))
         value.deco.type = DC_DECO_NDL.rawValue
         value.deco.time = 600
         value.deco.depth = 0
         value.deco.tts = 0
-        wrapper.handle(DC_SAMPLE_DECO, value)
-        wrapper.handle(DC_SAMPLE_TIME, time(10))
+        collector.handle(DC_SAMPLE_DECO, value)
+        collector.handle(DC_SAMPLE_TIME, time(10))
         value.deco.type = DC_DECO_DECOSTOP.rawValue
         value.deco.time = 120
         value.deco.depth = 6
         value.deco.tts = 300
-        wrapper.handle(DC_SAMPLE_DECO, value)
-        wrapper.finish()
+        collector.handle(DC_SAMPLE_DECO, value)
+        collector.finish()
 
-        let profile = wrapper.data.profile
+        let profile = collector.profile
         XCTAssertEqual(profile.count, 2)
         guard profile.count == 2 else { return }
         XCTAssertEqual(profile[0].ndl, 600)
@@ -372,29 +376,87 @@ final class ProfileGroupingTests: XCTestCase {
         XCTAssertEqual(profile[1].tts, 300)
     }
 
-    /// Intent: Each libdivecomputer event type the package represents maps to
-    /// its own `DiveEvent`; a swapped mandatory flag on safety stops would
-    /// mislabel a required stop as optional.
-    func testEachMappedEventTypeProducesItsDiveEvent() {
-        let cases: [(parser_sample_event_t, DiveEvent)] = [
-            (SAMPLE_EVENT_ASCENT, .ascent),
-            (SAMPLE_EVENT_VIOLATION, .violation),
+    /// Intent: Every event a computer can record reaches Diver as its own
+    /// kind. One left out is a warning the diver was given and cannot review;
+    /// a swapped safety stop would mislabel a required stop as optional.
+    func testEachEventTypeProducesItsDiveEvent() {
+        let cases: [(parser_sample_event_t, DiveEvent.Kind)] = [
             (SAMPLE_EVENT_DECOSTOP, .decoStop),
-            (SAMPLE_EVENT_GASCHANGE, .gasChange),
-            (SAMPLE_EVENT_BOOKMARK, .bookmark),
-            (SAMPLE_EVENT_SAFETYSTOP, .safetyStop(mandatory: false)),
-            (SAMPLE_EVENT_SAFETYSTOP_MANDATORY, .safetyStop(mandatory: true)),
+            (SAMPLE_EVENT_RBT, .remainingBottomTime),
+            (SAMPLE_EVENT_ASCENT, .ascent),
             (SAMPLE_EVENT_CEILING, .ceiling),
-            (SAMPLE_EVENT_DEEPSTOP, .deepStop)
+            (SAMPLE_EVENT_WORKLOAD, .workload),
+            (SAMPLE_EVENT_TRANSMITTER, .transmitter),
+            (SAMPLE_EVENT_VIOLATION, .violation),
+            (SAMPLE_EVENT_BOOKMARK, .bookmark),
+            (SAMPLE_EVENT_SURFACE, .surface),
+            (SAMPLE_EVENT_SAFETYSTOP, .safetyStop),
+            (SAMPLE_EVENT_GASCHANGE, .gasChange),
+            (SAMPLE_EVENT_SAFETYSTOP_VOLUNTARY, .safetyStop),
+            (SAMPLE_EVENT_SAFETYSTOP_MANDATORY, .mandatorySafetyStop),
+            (SAMPLE_EVENT_DEEPSTOP, .deepStop),
+            (SAMPLE_EVENT_CEILING_SAFETYSTOP, .ceilingSafetyStop),
+            (SAMPLE_EVENT_FLOOR, .floor),
+            (SAMPLE_EVENT_DIVETIME, .diveTime),
+            (SAMPLE_EVENT_MAXDEPTH, .maxDepth),
+            (SAMPLE_EVENT_OLF, .oxygenLimit),
+            (SAMPLE_EVENT_PO2, .po2),
+            (SAMPLE_EVENT_AIRTIME, .airTime),
+            (SAMPLE_EVENT_RGBM, .rgbm),
+            (SAMPLE_EVENT_HEADING, .heading),
+            (SAMPLE_EVENT_TISSUELEVEL, .tissueLevel),
+            (SAMPLE_EVENT_GASCHANGE2, .gasChange)
         ]
         for (type, expected) in cases {
-            let wrapper = GenericParser.SampleDataWrapper()
-            feedSample(wrapper, time: 0, depth: 2)
-            wrapper.handle(DC_SAMPLE_EVENT, event(type))
-            wrapper.finish()
+            let collector = SampleCollector()
+            feedSample(collector, time: 0, depth: 2)
+            collector.handle(DC_SAMPLE_EVENT, event(type))
+            collector.finish()
 
-            XCTAssertEqual(wrapper.data.profile.first?.events, [expected], "SAMPLE_EVENT raw value \(type.rawValue)")
+            XCTAssertEqual(collector.profile.first?.events, [DiveEvent(expected)], "SAMPLE_EVENT raw value \(type.rawValue)")
         }
+        XCTAssertEqual(Set(cases.map(\.1)), Set(DiveEvent.Kind.allCases), "Every kind can be produced")
+    }
+
+    /// Intent: "Safety stop started" and "safety stop ended" are different
+    /// facts, and a chart needs both to draw the stop as a span.
+    func testEventKeepsWhetherItBeginsOrEnds() {
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 5)
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_SAFETYSTOP, flags: SAMPLE_FLAGS_BEGIN))
+        feedSample(collector, time: 180, depth: 5)
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_SAFETYSTOP, flags: SAMPLE_FLAGS_END))
+        collector.handle(DC_SAMPLE_EVENT, event(SAMPLE_EVENT_HEADING, value: 90))
+        collector.finish()
+
+        XCTAssertEqual(collector.profile.map(\.events), [
+            [DiveEvent(.safetyStop, phase: .begin)],
+            [DiveEvent(.safetyStop, phase: .end), DiveEvent(.heading, value: 90)]
+        ])
+    }
+
+    /// Intent: Choosing between oxygen cells that disagree is a safety
+    /// decision, so without a figure from the computer there is no single one.
+    func testSinglePPO2IsOnlyGivenWhenItIsUnambiguous() {
+        let computer = PPO2Reading(sensor: nil, value: 1.2)
+        let first = PPO2Reading(sensor: 0, value: 1.1)
+        let second = PPO2Reading(sensor: 1, value: 1.4)
+
+        XCTAssertNil(DiveProfilePoint(time: 0, depth: 0).po2)
+        XCTAssertEqual(DiveProfilePoint(time: 0, depth: 0, ppo2Readings: [first]).po2, 1.1)
+        XCTAssertNil(DiveProfilePoint(time: 0, depth: 0, ppo2Readings: [first, second]).po2)
+        XCTAssertEqual(DiveProfilePoint(time: 0, depth: 0, ppo2Readings: [computer, first, second]).po2, 1.2)
+    }
+
+    /// Intent: A transmitter the driver cannot match to a tank is still a
+    /// pressure reading, but it must not claim to be tank 4,294,967,295.
+    func testPressureFromAnUnidentifiedTankHasNoTankIndex() {
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        collector.handle(DC_SAMPLE_PRESSURE, pressure(150, tank: .max))
+        collector.finish()
+
+        XCTAssertEqual(collector.profile.first?.tankPressures, [TankPressure(tank: nil, pressure: 150)])
     }
 
     // MARK: - Figures derived from the profile
@@ -402,90 +464,90 @@ final class ProfileGroupingTests: XCTestCase {
     /// Intent: The coldest temperature of the dive is often recorded late;
     /// the final sample's reading must count towards the range Diver shows.
     func testTemperatureRangeAndDiveTimeIncludeTheFinalSample() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(20))
-        feedSample(wrapper, time: 10, depth: 8)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(18))
-        feedSample(wrapper, time: 20, depth: 12)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(16))
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(20))
+        feedSample(collector, time: 10, depth: 8)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(18))
+        feedSample(collector, time: 20, depth: 12)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(16))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.tempMinimum, 16)
-        XCTAssertEqual(wrapper.data.tempMaximum, 20)
-        XCTAssertEqual(wrapper.data.maxTime, 20)
+        XCTAssertEqual(collector.minTemperature, 16)
+        XCTAssertEqual(collector.maxTemperature, 20)
+        XCTAssertEqual(collector.maxTime, 20)
     }
 
     /// Intent: Gauge and freedive computers can record no temperature at all.
     /// Diver must be able to tell "no data" from a reading — never shown as
     /// infinity or as 0 °C.
     func testNoTemperatureReadingsLeaveTheSummaryUnknown() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        feedSample(wrapper, time: 10, depth: 5)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        feedSample(collector, time: 10, depth: 5)
+        collector.finish()
 
-        XCTAssertNil(wrapper.data.tempMinimum)
-        XCTAssertNil(wrapper.data.tempMaximum)
-        XCTAssertNil(wrapper.data.tempSurface)
+        XCTAssertNil(collector.minTemperature)
+        XCTAssertNil(collector.maxTemperature)
+        XCTAssertNil(collector.surfaceTemperature)
     }
 
     /// Intent: When the computer reports no surface temperature of its own,
     /// the first reading of the dive stands in for it.
     func testSurfaceTemperatureIsTheFirstReading() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 1)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(24))
-        feedSample(wrapper, time: 10, depth: 8)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(22))
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 1)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(24))
+        feedSample(collector, time: 10, depth: 8)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(22))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.tempSurface, 24)
+        XCTAssertEqual(collector.surfaceTemperature, 24)
     }
 
     /// Intent: 0 °C is a real water temperature on an ice dive. It must be
     /// kept as the surface temperature, not mistaken for "not set yet" and
     /// overwritten by the next reading.
     func testFirstReadingOfZeroIsKeptAsSurfaceTemperature() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 1)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(0))
-        feedSample(wrapper, time: 10, depth: 8)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(1))
-        feedSample(wrapper, time: 20, depth: 12)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(2))
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 1)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(0))
+        feedSample(collector, time: 10, depth: 8)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(1))
+        feedSample(collector, time: 20, depth: 12)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(2))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.tempSurface, 0)
-        XCTAssertEqual(wrapper.data.tempMinimum, 0)
-        XCTAssertEqual(wrapper.data.tempMaximum, 2)
+        XCTAssertEqual(collector.surfaceTemperature, 0)
+        XCTAssertEqual(collector.minTemperature, 0)
+        XCTAssertEqual(collector.maxTemperature, 2)
     }
 
     /// Intent: With a single reading — including a below-zero one in salt
     /// water — minimum, maximum and surface are all that reading.
     func testSingleReadingIsMinimumMaximumAndSurface() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 3)
-        wrapper.handle(DC_SAMPLE_TEMPERATURE, temperature(-1.5))
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 3)
+        collector.handle(DC_SAMPLE_TEMPERATURE, temperature(-1.5))
+        collector.finish()
 
-        XCTAssertEqual(wrapper.data.tempMinimum, -1.5)
-        XCTAssertEqual(wrapper.data.tempMaximum, -1.5)
-        XCTAssertEqual(wrapper.data.tempSurface, -1.5)
+        XCTAssertEqual(collector.minTemperature, -1.5)
+        XCTAssertEqual(collector.maxTemperature, -1.5)
+        XCTAssertEqual(collector.surfaceTemperature, -1.5)
     }
 
     /// Intent: Average depth is integrated over the profile, so it is only
     /// right if each depth sits at its own time. 0, 10, 10, 0 m at 10 s steps
     /// averages 200 m·s / 30 s.
     func testAverageDepthOfAKnownProfile() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 0)
-        feedSample(wrapper, time: 10, depth: 10)
-        feedSample(wrapper, time: 20, depth: 10)
-        feedSample(wrapper, time: 30, depth: 0)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 0)
+        feedSample(collector, time: 10, depth: 10)
+        feedSample(collector, time: 20, depth: 10)
+        feedSample(collector, time: 30, depth: 0)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 200.0 / 30.0, accuracy: 0.0001)
+        XCTAssertEqual(collector.calculateAverageDepth(), 200.0 / 30.0, accuracy: 0.0001)
     }
 
     // MARK: - Average depth from unusual profiles
@@ -496,70 +558,70 @@ final class ProfileGroupingTests: XCTestCase {
     /// not count as negative time. 0, 10, 10, 0 m at 0, 10, 5, 20 s: the
     /// backward step is skipped, leaving 50 m·s over 10 s and 75 m·s over 15 s.
     func testAverageDepthSkipsIntervalsWhereTimeGoesBackwards() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 0)
-        feedSample(wrapper, time: 10, depth: 10)
-        feedSample(wrapper, time: 5, depth: 10)
-        feedSample(wrapper, time: 20, depth: 0)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 0)
+        feedSample(collector, time: 10, depth: 10)
+        feedSample(collector, time: 5, depth: 10)
+        feedSample(collector, time: 20, depth: 0)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 125.0 / 25.0, accuracy: 0.0001)
+        XCTAssertEqual(collector.calculateAverageDepth(), 125.0 / 25.0, accuracy: 0.0001)
     }
 
     /// Intent: However malformed the timestamps, an average depth can never be
     /// negative. 0, 0, 30 m at 0, 10, 9 s produced about −1.7 m when the
     /// backward step was counted.
     func testAverageDepthIsNeverNegative() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 0)
-        feedSample(wrapper, time: 10, depth: 0)
-        feedSample(wrapper, time: 9, depth: 30)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 0)
+        feedSample(collector, time: 10, depth: 0)
+        feedSample(collector, time: 9, depth: 30)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 0, accuracy: 0.0001)
+        XCTAssertEqual(collector.calculateAverageDepth(), 0, accuracy: 0.0001)
     }
 
     /// Intent: If every sample carries the same time, no time elapses to weight
     /// by; the plain mean of the depths is the only sensible answer, not 0 m.
     func testAverageDepthWithNoElapsedTimeIsTheMeanOfTheDepths() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 2)
-        feedSample(wrapper, time: 0, depth: 4)
-        feedSample(wrapper, time: 0, depth: 6)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 2)
+        feedSample(collector, time: 0, depth: 4)
+        feedSample(collector, time: 0, depth: 6)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 4, accuracy: 0.0001)
+        XCTAssertEqual(collector.calculateAverageDepth(), 4, accuracy: 0.0001)
     }
 
     /// Intent: A repeated time adds a zero-width interval, which must add
     /// nothing. 0, 10, 20, 20 m at 0, 10, 10, 20 s: 50 m·s over 10 s plus
     /// 200 m·s over 10 s.
     func testAverageDepthIgnoresARepeatedTime() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 0)
-        feedSample(wrapper, time: 10, depth: 10)
-        feedSample(wrapper, time: 10, depth: 20)
-        feedSample(wrapper, time: 20, depth: 20)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 0)
+        feedSample(collector, time: 10, depth: 10)
+        feedSample(collector, time: 10, depth: 20)
+        feedSample(collector, time: 20, depth: 20)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 250.0 / 20.0, accuracy: 0.0001)
+        XCTAssertEqual(collector.calculateAverageDepth(), 250.0 / 20.0, accuracy: 0.0001)
     }
 
     /// Intent: A dive with one sample averages to that sample's depth.
     func testAverageDepthOfASingleSampleIsItsDepth() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        feedSample(wrapper, time: 0, depth: 4)
-        wrapper.finish()
+        let collector = SampleCollector()
+        feedSample(collector, time: 0, depth: 4)
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 4)
+        XCTAssertEqual(collector.calculateAverageDepth(), 4)
     }
 
     /// Intent: A dive with no samples averages to 0 m, matching its maximum
     /// depth, rather than failing.
     func testAverageDepthOfAnEmptyProfileIsZero() {
-        let wrapper = GenericParser.SampleDataWrapper()
-        wrapper.finish()
+        let collector = SampleCollector()
+        collector.finish()
 
-        XCTAssertEqual(wrapper.calculateAverageDepth(), 0)
+        XCTAssertEqual(collector.calculateAverageDepth(), 0)
     }
 }
