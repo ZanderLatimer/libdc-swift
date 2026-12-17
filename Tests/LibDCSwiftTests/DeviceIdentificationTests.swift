@@ -87,6 +87,34 @@ final class DeviceIdentificationTests: XCTestCase {
         ])
     }
 
+    /// Intent: With the two tests above, this covers every row of the name
+    /// table, so a row that names a product libdivecomputer lacks is caught.
+    func testRemainingNamesResolveToTheirOwnModel() {
+        assertIdentifies([
+            ("Predator", "Shearwater Predator", DC_FAMILY_SHEARWATER_PREDATOR, 2),
+            ("G3", "Scubapro G3", DC_FAMILY_UWATEC_SMART, 0x34),
+            ("Sirius", "Mares Sirius", DC_FAMILY_MARES_ICONHD, 0x2F),
+            ("Leonardo", "Cressi Leonardo 2.0", DC_FAMILY_CRESSI_GOA, 3),
+            ("Donatello", "Cressi Donatello", DC_FAMILY_CRESSI_GOA, 4),
+            ("Michelangelo", "Cressi Michelangelo", DC_FAMILY_CRESSI_GOA, 5),
+            ("Neon", "Cressi Neon", DC_FAMILY_CRESSI_GOA, 9),
+            ("Nepto", "Cressi Nepto", DC_FAMILY_CRESSI_GOA, 10),
+            ("OSTC 3-12345", "Heinrichs Weikamp OSTC Plus", DC_FAMILY_HW_OSTC3, 0x13),
+            ("OSTC s#12345", "Heinrichs Weikamp OSTC Sport", DC_FAMILY_HW_OSTC3, 0x12),
+            ("OSTC s 12345", "Heinrichs Weikamp OSTC Sport", DC_FAMILY_HW_OSTC3, 0x12),
+            ("McLean Extreme", "McLean Extreme", DC_FAMILY_MCLEAN_EXTREME, 0),
+            ("DiveComputer", "Tecdiving DiveComputer.eu", DC_FAMILY_TECDIVING_DIVECOMPUTEREU, 0),
+            ("DS123456", "Ratio iX3M 2021 GPS Easy", DC_FAMILY_DIVESYSTEM_IDIVE, 0x61),
+            ("IX5M123456", "Ratio iX3M 2021 GPS Easy", DC_FAMILY_DIVESYSTEM_IDIVE, 0x61),
+            ("RATIO-123456", "Ratio iX3M 2021 GPS Easy", DC_FAMILY_DIVESYSTEM_IDIVE, 0x61),
+            ("Crest-CR4", "Crest CR-4", DC_FAMILY_DEEPSIX_EXCURSION, 0),
+            ("CENTAURI", "Genesis Centauri", DC_FAMILY_DEEPSIX_EXCURSION, 0),
+            ("ALPHA", "Scorpena Alpha", DC_FAMILY_DEEPSIX_EXCURSION, 0),
+        ])
+        // The adapter older Mares computers share says nothing about the model
+        XCTAssertEqual(identify("Mares bluelink pro")?.family, DC_FAMILY_MARES_ICONHD)
+    }
+
     /// Intent: Pelagic-built computers advertise two letters that spell out the
     /// model number, then a serial number. The letters also decide the driver:
     /// an i330R ("GD") uses a different protocol from an i770R ("FQ").

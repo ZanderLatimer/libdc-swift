@@ -23,7 +23,8 @@ public enum GenericParser {
     /// once and a call site cannot ask for the wrong type.
     private struct Field<Value> {
         let type: dc_field_type_t
-        /// The value to start from before libdivecomputer fills it in
+        /// The value to start from before libdivecomputer fills it in. Stands
+        /// for an entry of a list that cannot be read.
         let initial: Value
 
         static var divetime: Field<UInt32> { .init(type: DC_FIELD_DIVETIME, initial: 0) }
@@ -32,7 +33,7 @@ public enum GenericParser {
         static var gasMixCount: Field<UInt32> { .init(type: DC_FIELD_GASMIX_COUNT, initial: 0) }
         static var gasMix: Field<dc_gasmix_t> { .init(type: DC_FIELD_GASMIX, initial: .init()) }
         static var tankCount: Field<UInt32> { .init(type: DC_FIELD_TANK_COUNT, initial: 0) }
-        static var tank: Field<dc_tank_t> { .init(type: DC_FIELD_TANK, initial: .init()) }
+        static var tank: Field<dc_tank_t> { .init(type: DC_FIELD_TANK, initial: .unknown) }
         static var salinity: Field<dc_salinity_t> { .init(type: DC_FIELD_SALINITY, initial: .init()) }
         static var atmospheric: Field<Double> { .init(type: DC_FIELD_ATMOSPHERIC, initial: 0) }
         static var surfaceTemperature: Field<Double> { .init(type: DC_FIELD_TEMPERATURE_SURFACE, initial: 0) }
@@ -56,7 +57,15 @@ public enum GenericParser {
 
     /// Reads every entry of a field that comes with a count.
     private static func readAll<Value>(_ field: Field<Value>, count: Field<UInt32>, from parser: OpaquePointer) -> [Value] {
-        (0..<(read(count, from: parser) ?? 0)).compactMap { read(field, index: $0, from: parser) }
+        entries(count: read(count, from: parser) ?? 0, placeholder: field.initial) {
+            read(field, index: $0, from: parser)
+        }
+    }
+
+    /// Reads `count` entries by index. One that cannot be read becomes the
+    /// placeholder, because samples refer to tanks and gas mixes by position.
+    static func entries<Value>(count: UInt32, placeholder: Value, read: (UInt32) -> Value?) -> [Value] {
+        (0..<count).map { read($0) ?? placeholder }
     }
 
     /// Parses the raw data of one dive.
@@ -107,8 +116,8 @@ public enum GenericParser {
             fingerprint: fingerprint,
             datetime: date,
             timeZoneOffset: timeZoneOffset,
-            maxDepth: read(.maxDepth, from: parser) ?? samples.maxDepth,
-            avgDepth: read(.avgDepth, from: parser) ?? samples.calculateAverageDepth(),
+            maxDepth: read(.maxDepth, from: parser).flatMap { $0.isFinite ? $0 : nil } ?? samples.maxDepth,
+            avgDepth: read(.avgDepth, from: parser).flatMap { $0.isFinite ? $0 : nil } ?? samples.calculateAverageDepth(),
             divetime: read(.divetime, from: parser).map { TimeInterval($0) } ?? samples.maxTime,
             profile: samples.profile,
             gasMixes: readAll(.gasMix, count: .gasMixCount, from: parser).map { GasMix($0) },

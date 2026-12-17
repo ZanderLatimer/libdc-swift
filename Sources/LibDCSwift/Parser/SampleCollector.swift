@@ -82,6 +82,8 @@ final class SampleCollector {
             hasPendingSample = true
 
         case DC_SAMPLE_DEPTH:
+            // Damaged data can make a driver divide by zero
+            guard value.depth.isFinite else { return }
             depth = value.depth
             maxDepth = max(maxDepth, value.depth)
 

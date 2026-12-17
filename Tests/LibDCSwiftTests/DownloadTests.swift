@@ -114,6 +114,7 @@ final class DownloadTests: XCTestCase {
 
     private func download(
         from computer: SimulatedDeepblu,
+        passes: Int = 1,
         configure: (UnsafeMutablePointer<device_data_t>) -> Void = { _ in }
     ) throws -> (dives: [DiveData], serial: UInt32, error: DeviceConfiguration.DeviceError?) {
         setBLEManager(computer)
@@ -125,8 +126,10 @@ final class DownloadTests: XCTestCase {
 
         let download = Download()
         download.device = device
-        let status = withExtendedLifetime(download) {
-            dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
+        var status = DC_STATUS_SUCCESS
+        for _ in 0..<passes {
+            download.dives = []
+            status = dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
                 let download = Unmanaged<Download>.fromOpaque(userdata!).takeUnretainedValue()
                 let device = download.device!
                 guard let (family, model) = DeviceConfiguration.identity(of: device),
@@ -184,6 +187,34 @@ final class DownloadTests: XCTestCase {
         }
         XCTAssertNil(result.error)
         XCTAssertEqual(result.dives.map(\.fingerprint), [newest.fingerprint])
+    }
+
+    /// Intent: "Download everything again" has no fingerprint to stop at. One
+    /// left over from an earlier download would end it early, with older dives
+    /// missing and nothing to say so.
+    func testSecondDownloadDoesNotStopAtAnEarlierFingerprint() throws {
+        for refused in [false, true] {
+            var calls = (count: 0, refused: refused)
+            let result = try withUnsafeMutablePointer(to: &calls) { calls in
+                try download(from: SimulatedDeepblu(dives: [newest, oldest]), passes: 2) { device in
+                    device.pointee.fingerprint_context = UnsafeMutableRawPointer(calls)
+                    device.pointee.lookup_fingerprint = { context, _, _, size in
+                        let calls = context!.assumingMemoryBound(to: (count: Int, refused: Bool).self)
+                        calls.pointee.count += 1
+                        guard calls.pointee.count == 1 || calls.pointee.refused else { return nil }
+                        // The second is one byte long, which the driver refuses
+                        let known = SimulatedDeepblu.Dive(day: 12, pressures: []).fingerprint
+                            .prefix(calls.pointee.count == 1 ? 6 : 1)
+                        let buffer = malloc(known.count)!.assumingMemoryBound(to: UInt8.self)
+                        known.copyBytes(to: buffer, count: known.count)
+                        size!.pointee = known.count
+                        return buffer
+                    }
+                }
+            }
+            XCTAssertEqual(calls.count, 2)
+            XCTAssertEqual(result.dives.map(\.fingerprint), [newest.fingerprint, oldest.fingerprint], "refused: \(refused)")
+        }
     }
 
     /// Intent: The diver walking out of range must not cost them the dives

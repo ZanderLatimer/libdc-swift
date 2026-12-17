@@ -30,6 +30,10 @@ class MockBLEManager: NSObject, CoreBluetoothManagerProtocol {
     /// to simulate a connection that has dropped.
     var isConnected = true
 
+    /// The values `discoverServices()` and `enableNotifications()` return.
+    var discoveryResult = true
+    var notificationsResult = true
+
     /// Called at the start of every `readDataPartial(_:)`.
     var onRead: (() -> Void)?
 
@@ -47,9 +51,9 @@ class MockBLEManager: NSObject, CoreBluetoothManagerProtocol {
 
     func getPeripheralReadyState() -> Bool { isConnected }
 
-    func discoverServices() -> Bool { true }
+    func discoverServices() -> Bool { discoveryResult }
 
-    func enableNotifications() -> Bool { true }
+    func enableNotifications() -> Bool { notificationsResult }
 
     func write(_ data: Data) -> Bool {
         writtenData.append(data)

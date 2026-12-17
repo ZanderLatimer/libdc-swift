@@ -88,8 +88,10 @@ public struct DiveEvent: Hashable, Codable, Sendable {
 
 /// The pressure in one tank.
 public struct TankPressure: Hashable, Codable, Sendable {
-    /// Index into `DiveData.tanks`, or `nil` if the computer did not say
-    /// which tank it read.
+    /// The tank's position in `DiveData.tanks`, or `nil` if the computer did
+    /// not say which tank it read. Check it against `tanks.count` first: some
+    /// computers, such as the OSTC and Oceanic ones, report pressures without
+    /// describing any tanks.
     public let tank: Int?
     /// Pressure (bar)
     public let pressure: Double
@@ -149,7 +151,8 @@ public struct DiveProfilePoint: Hashable, Codable, Sendable {
     /// Time to surface (seconds)
     public let tts: UInt32?
 
-    /// Index into `DiveData.gasMixes` of the gas being breathed
+    /// The position in `DiveData.gasMixes` of the gas being breathed. Check it
+    /// against `gasMixes.count` first, as it comes from the computer.
     public let currentGas: Int?
     /// CNS oxygen toxicity (percentage)
     public let cns: Double?

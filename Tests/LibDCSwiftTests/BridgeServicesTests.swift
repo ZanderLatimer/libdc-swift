@@ -160,18 +160,38 @@ final class DriverRequestTests: XCTestCase {
     /// number from its Bluetooth name. This runs the real driver to check the
     /// name given to `openDevice` gets there.
     func testOceanicHandshakeUsesTheAdvertisedName() {
-        // The driver asks for the version before the handshake. The answer is an
-        // acknowledgement, 16 bytes and their checksum, in two packets.
+        manager.queuedPackets = versionAnswer
+        _ = try? DeviceConfiguration.openDevice(name: "FQ001124", deviceAddress: TestDevice.address,
+                                                family: DC_FAMILY_NULL, model: 0)
+        XCTAssertTrue(sentHandshake, "Sent \(manager.writtenData.map { Array($0) })")
+    }
+
+    /// Intent: Packets get lost. The driver must ask again rather than give up
+    /// on the whole download.
+    func testDriverAsksAgainAfterALostPacket() {
+        manager.queuedPackets = [nil] + versionAnswer
+        _ = try? DeviceConfiguration.openDevice(name: "FQ001124", deviceAddress: TestDevice.address,
+                                                family: DC_FAMILY_NULL, model: 0)
+        let versionRequests = manager.writtenData.filter { $0 == manager.writtenData.first }
+        XCTAssertEqual(versionRequests.count, 2)
+        XCTAssertTrue(sentHandshake)
+    }
+
+    /// Whether the digits of the serial number in "FQ001124" were sent.
+    private var sentHandshake: Bool {
+        let written = manager.writtenData.flatMap { Array($0) }
+        return written.indices.contains { written[$0...].starts(with: [0, 0, 1, 1, 2, 4]) }
+    }
+
+    /// An Oceanic's answer to the version request that comes before the
+    /// handshake: an acknowledgement, 16 bytes and their checksum, in two
+    /// packets.
+    private var versionAnswer: [Data?] {
         let answer = [0x5A] + [UInt8](repeating: 0, count: 17)
-        manager.queuedPackets = [
+        return [
             Data([0xCD, 0xE0, 0x00, 16] + answer[..<16]),
             Data([0xCD, 0xC1, 0x00, 2] + answer[16...])
         ]
-        _ = try? DeviceConfiguration.openDevice(name: "FQ001124", deviceAddress: TestDevice.address,
-                                                family: DC_FAMILY_NULL, model: 0)
-        let written = manager.writtenData.flatMap { Array($0) }
-        let serial: [UInt8] = [0, 0, 1, 1, 2, 4]
-        XCTAssertTrue(written.indices.contains { written[$0...].starts(with: serial) }, "Sent \(written)")
     }
 }
 
@@ -308,6 +328,18 @@ final class ManagerOwnershipTests: XCTestCase {
         XCTAssertEqual(manager.closeCount, 1)
     }
 
+    /// Intent: The same holds for every later step of connecting.
+    func testFailedConnectionSetupClosesTheManager() {
+        for (discovery, notifications) in [(false, true), (true, false)] {
+            let manager = MockBLEManager()
+            manager.discoveryResult = discovery
+            manager.notificationsResult = notifications
+            setBLEManager(manager)
+            XCTAssertThrowsError(try open()) { XCTAssertEqual($0 as? DeviceConfiguration.DeviceError, .io) }
+            XCTAssertEqual(manager.closeCount, 1)
+        }
+    }
+
     func testConcurrentReplacementIsSafe() {
         DispatchQueue.concurrentPerform(iterations: 200) { index in
             if index.isMultiple(of: 2) {
@@ -355,6 +387,20 @@ final class DeviceCancellationTests: XCTestCase {
         XCTAssertThrowsError(try open(TestDevice.deepbluName, cancellation)) {
             XCTAssertEqual($0 as? DeviceConfiguration.DeviceError, .cancelled)
         }
+        XCTAssertEqual(manager.closeCount, 1)
+    }
+
+    /// Intent: Connecting can wait ten seconds for the computer. Cancel must
+    /// not.
+    func testCancellingWhileWaitingForTheConnection() {
+        let cancellation = DeviceCancellation()
+        cancellation.cancel()
+        manager.isConnected = false
+        let start = Date()
+        XCTAssertThrowsError(try open(TestDevice.deepbluName, cancellation)) {
+            XCTAssertEqual($0 as? DeviceConfiguration.DeviceError, .cancelled)
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
         XCTAssertEqual(manager.closeCount, 1)
     }
 

@@ -14,33 +14,21 @@ import LibDCBridge
 
 class GenericParserErrorTests: XCTestCase {
 
-    /// Intent: If the parser can't be created for a given family/model/data
-    /// combination, it must throw parserCreationFailed — not crash.
-    func testParserCreationFailsGracefullyWithGarbageData() {
-        let garbage = Data([0xDE, 0xAD, 0xBE, 0xEF])
+    private func parse(_ bytes: [UInt8], model: UInt32 = 11) throws -> DiveData {
+        try GenericParser.parseDiveData(
+            family: .shearwaterPetrel, model: model, diveNumber: 1,
+            diveData: bytes, dataSize: bytes.count, fingerprint: nil, context: nil
+        )
+    }
 
-        XCTAssertThrowsError(
-            try GenericParser.parseDiveData(
-                family: .shearwaterPetrel,
-                model: 11,
-                diveNumber: 1,
-                diveData: [UInt8](garbage),
-                dataSize: garbage.count,
-                fingerprint: nil,
-                context: nil
-            )
-        ) { error in
-            guard let parserError = error as? GenericParser.ParserError else {
-                XCTFail("Expected ParserError, got \(type(of: error))")
-                return
-            }
-            // Should fail at parser creation (no context) or datetime retrieval
-            switch parserError {
-            case .parserCreationFailed, .datetimeRetrievalFailed:
-                break // Expected
-            default:
-                XCTFail("Expected parserCreationFailed or datetimeRetrievalFailed, got \(parserError)")
-            }
+    /// Intent: Each stage fails with its own error, so a log says whether the
+    /// computer was unknown, the data was not a dive, or a sample was wrong.
+    func testEachStageFailsWithItsOwnError() {
+        XCTAssertThrowsError(try parse([0xDE, 0xAD, 0xBE, 0xEF], model: 0xFFFF)) {
+            guard case GenericParser.ParserError.parserCreationFailed(DC_STATUS_UNSUPPORTED) = $0 else { return XCTFail("\($0)") }
+        }
+        XCTAssertThrowsError(try parse([0xDE, 0xAD, 0xBE, 0xEF])) {
+            guard case GenericParser.ParserError.datetimeRetrievalFailed(DC_STATUS_DATAFORMAT) = $0 else { return XCTFail("\($0)") }
         }
     }
 
@@ -392,6 +380,45 @@ final class ProfileGroupingTests: XCTestCase {
         XCTAssertNil(collector.profile.first?.tts)
     }
 
+    /// Intent: A safety stop is optional. Shown as required decompression, it
+    /// would tell the diver they had broken a limit they had not.
+    func testOptionalStopsAreNotRequiredStops() {
+        for optional in [DC_DECO_SAFETYSTOP, DC_DECO_DEEPSTOP] {
+            let collector = SampleCollector()
+            var value = dc_sample_value_t()
+            value.deco.type = DC_DECO_DECOSTOP.rawValue
+            value.deco.depth = 6
+            value.deco.time = 60
+            collector.handle(DC_SAMPLE_TIME, time(0))
+            collector.handle(DC_SAMPLE_DECO, value)
+            value.deco.type = optional.rawValue
+            value.deco.depth = 5
+            collector.handle(DC_SAMPLE_TIME, time(10))
+            collector.handle(DC_SAMPLE_DECO, value)
+            collector.finish()
+
+            XCTAssertEqual(collector.profile.first?.decoStop, 6)
+            XCTAssertNil(collector.profile.last?.decoStop)
+            XCTAssertNil(collector.profile.last?.decoTime)
+            XCTAssertNil(collector.profile.last?.ndl)
+        }
+    }
+
+    /// Intent: Damaged data can make a driver divide by zero. An infinite depth
+    /// would ruin every chart and cannot be saved as JSON.
+    func testImpossibleDepthsAreIgnored() {
+        let collector = SampleCollector()
+        var value = dc_sample_value_t()
+        for (index, depth) in [10, .infinity, .nan, 12].enumerated() {
+            collector.handle(DC_SAMPLE_TIME, time(Double(index * 10)))
+            value.depth = depth
+            collector.handle(DC_SAMPLE_DEPTH, value)
+        }
+        collector.finish()
+        XCTAssertEqual(collector.profile.map(\.depth), [10, 10, 10, 12])
+        XCTAssertEqual(collector.maxDepth, 12)
+    }
+
     /// Intent: A no-stop limit of 0 is a real warning on most computers, but
     /// the Oceans S1 driver sends it for every sample because the computer
     /// gives no limit. Diver would show a whole dive with no time left.
@@ -654,5 +681,26 @@ final class ProfileGroupingTests: XCTestCase {
         collector.finish()
 
         XCTAssertEqual(collector.calculateAverageDepth(), 0)
+    }
+}
+
+// MARK: - Indexed Field Tests
+
+/// Intent: Profile points refer to tanks and gases by position. One entry the
+/// driver cannot read must leave a gap, not move the others up, or a
+/// tank's pressure is shown against another tank's details.
+
+final class IndexedFieldTests: XCTestCase {
+
+    func testAnUnreadableEntryKeepsItsPlace() {
+        let entries = GenericParser.entries(count: 3, placeholder: -1) { $0 == 0 ? nil : Int($0) }
+        XCTAssertEqual(entries, [-1, 1, 2])
+        XCTAssertEqual(GenericParser.entries(count: 0, placeholder: -1) { Int($0) }, [])
+    }
+
+    func testAnUnreadableTankHasNoDetails() {
+        let unknown = DiveData.Tank(volume: nil, workingPressure: nil, beginPressure: nil,
+                                    endPressure: nil, gasMix: nil, usage: .none)
+        XCTAssertEqual(DiveData.Tank(.unknown), unknown)
     }
 }

@@ -172,8 +172,9 @@ static dc_status_t ble_packet_open(device_data_t *data, const char *name, const 
 
 /*--------------------------------------------------------------------
  * Asks the consumer for the fingerprint of the newest dive it already has
- * and gives it to the driver, which then stops at that dive. Takes
- * ownership of the buffer the consumer returns, replacing any earlier one.
+ * and gives it to the driver, which then stops at that dive. With none, or
+ * one the driver refuses, every dive is downloaded. Takes ownership of the
+ * buffer the consumer returns, replacing any earlier one.
  *------------------------------------------------------------------*/
 static void apply_fingerprint(device_data_t *devdata, dc_device_t *device, unsigned int serial_number) {
     if (!devdata->lookup_fingerprint || !devdata->model) return;
@@ -188,6 +189,8 @@ static void apply_fingerprint(device_data_t *devdata, dc_device_t *device, unsig
     free(devdata->fingerprint);
     devdata->fingerprint = NULL;
     devdata->fsize = 0;
+    // The driver keeps its own copy, which would outlast the one freed above
+    dc_device_set_fingerprint(device, NULL, 0);
 
     if (!fingerprint || fsize == 0 || fsize > UINT_MAX) {
         free(fingerprint);

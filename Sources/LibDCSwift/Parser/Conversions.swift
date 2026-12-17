@@ -65,6 +65,15 @@ extension GasMix {
     }
 }
 
+extension dc_tank_t {
+    /// A tank about which nothing is known.
+    static var unknown: dc_tank_t {
+        var tank = dc_tank_t()
+        tank.gasmix = UInt32.max
+        return tank
+    }
+}
+
 extension DiveData.Tank {
     /// libdivecomputer uses zero for a volume, rated pressure or pair of
     /// pressures it does not know, and an all-ones index for an unknown gas.

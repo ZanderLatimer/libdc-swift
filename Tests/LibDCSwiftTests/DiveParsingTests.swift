@@ -258,7 +258,12 @@ final class DiveParsingTests: XCTestCase {
         let bytes = simpleDive.bytes
         for length in 0..<bytes.count {
             // A fresh, exactly sized copy, so an overrun is detectable
-            _ = try? parse(Array(bytes[0..<length]))
+            let truncated = Array(bytes[0..<length])
+            if length < bytes.count - SyntheticShearwaterDive.recordSize {
+                XCTAssertThrowsError(try parse(truncated), "\(length) bytes passed as a whole dive")
+            } else {
+                _ = try? parse(truncated)
+            }
         }
     }
 
@@ -269,8 +274,18 @@ final class DiveParsingTests: XCTestCase {
             for value in [UInt8(0x00), 0x7F, 0xFF] {
                 var damaged = bytes
                 damaged[index] = value
-                _ = try? parse(damaged)
+                guard let dive = try? parse(damaged) else { continue }
+                XCTAssertNoThrow(try JSONEncoder().encode(dive), "Byte \(index) set to \(value)")
             }
+        }
+    }
+
+    /// Intent: The driver refuses a sample that uses a gas the dive does not
+    /// have. The dive must fail as a whole rather than end early.
+    func testAnImpossibleSampleFailsTheDive() {
+        let dive = SyntheticShearwaterDive(samples: [.init(depth: 5), .init(depth: 10, closedCircuit: true)])
+        XCTAssertThrowsError(try parse(dive)) {
+            guard case GenericParser.ParserError.sampleProcessingFailed(DC_STATUS_DATAFORMAT) = $0 else { return XCTFail("\($0)") }
         }
     }
 
