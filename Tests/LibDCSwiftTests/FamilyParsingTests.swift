@@ -208,6 +208,27 @@ final class FamilyParsingTests: XCTestCase {
         XCTAssertEqual(dive.profile.map { $0.events.map(\.kind) }, [[], [.bookmark], []])
     }
 
+    /// Intent: The setpoint comes from the record that changed it, and a heading
+    /// only from where the diver marked one. Another type of sample holds the
+    /// way the computer was turned, which is not a heading the diver set.
+    func testDivesoftSetpointAndHeading() throws {
+        var header = [UInt8](repeating: 0, count: 64)
+        header.replaceSubrange(0..<4, with: Array("DiVE".utf8))
+        header[6] = 90 // Where an earlier version of the driver looked
+        header.replaceSubrange(4..<6, with: littleEndian(reflectedCRC(header[6...])))
+
+        var bytes = header + divesoftRecord(0, 0, at: 10, littleEndian(UInt16(1000)))
+        bytes += divesoftRecord(1, 0, at: 10, [1, 0, 130]) // Manual setpoint
+        bytes += divesoftRecord(0, 1, at: 20, littleEndian(UInt16(1200)) + [0, 0] + littleEndian(UInt32(45)))
+        bytes += divesoftRecord(1, 0, at: 20, [55, 0, 0, 0] + littleEndian(UInt16(270))) // Marked heading
+        bytes += divesoftRecord(0, 1, at: 30, littleEndian(UInt16(1100)) + [0, 0] + littleEndian(UInt32(60)))
+
+        let dive = try parse(bytes, .divesoftFreedom, model: 10)
+        XCTAssertEqual(dive.profile.map(\.depth), [10, 12, 11])
+        XCTAssertEqual(dive.profile.first?.setpoint, 1.3)
+        XCTAssertEqual(dive.profile.map(\.bearing), [nil, 270, nil])
+    }
+
     private func reflectedCRC(_ bytes: ArraySlice<UInt8>) -> UInt16 {
         bytes.reduce(0xFFFF) { crc, byte in
             (0..<8).reduce(crc ^ UInt16(byte)) { value, _ in value & 1 == 1 ? value >> 1 ^ 0xA001 : value >> 1 }
@@ -251,6 +272,87 @@ final class FamilyParsingTests: XCTestCase {
         XCTAssertEqual(dive.profile.map(\.ndl), [3600, 1200])
         XCTAssertEqual(dive.profile.map(\.tankPressures), [[.init(tank: 0, pressure: 200)], [.init(tank: 0, pressure: 180.5)]])
         XCTAssertEqual(dive.maxCNS ?? 0, 3, accuracy: 0.0001)
+    }
+
+    /// Intent: A rebreather dive with a fixed setpoint is still a rebreather
+    /// dive, and the minutes the computer waits at the surface before it ends a
+    /// dive are not part of it.
+    func testHalcyonDiveModeTimeAndHeading() throws {
+        let modes: [(UInt8, DiveData.DiveMode)] = [
+            (0, .openCircuit), (1, .closedCircuit), (2, .closedCircuit), (3, .openCircuit), (4, .gauge)
+        ]
+        for (mode, expected) in modes {
+            var bytes = halcyonDive(seconds: 1500, surfaceMinutes: 5, mode: mode)
+            bytes.insert(contentsOf: [0x03, 4, 100, 0, 0x0E, 4] + littleEndian(UInt16(270)), at: 64)
+            let dive = try parse(bytes, .halcyonSymbios, model: 1)
+            XCTAssertEqual(dive.diveMode, expected)
+            XCTAssertEqual(dive.divetime, 1200)
+            XCTAssertEqual(dive.profile.map(\.bearing), [270])
+        }
+    }
+
+    /// Intent: The driver has room for 10 tanks. One more must refuse the dive,
+    /// not write over other memory.
+    func testHalcyonWithTooManyTanksIsRefused() throws {
+        func dive(tanks: UInt8) -> [UInt8] {
+            let records = (0..<tanks).flatMap { (tank: UInt8) -> [UInt8] in
+                [0x06, 12, 1, 0, 0, 0] + littleEndian(UInt16(2000)) + [tank + 1, 0, 0, 0]
+            }
+            var bytes = halcyonDive(seconds: 600)
+            bytes.insert(contentsOf: [0x03, 4, 100, 0] + records, at: 64)
+            return bytes
+        }
+        XCTAssertEqual(try parse(dive(tanks: 10), .halcyonSymbios, model: 1).tanks.count, 10)
+        XCTAssertThrowsError(try parse(dive(tanks: 11), .halcyonSymbios, model: 1))
+    }
+
+    /// The first and last records of a Halcyon dive, 64 and 16 bytes.
+    private func halcyonDive(seconds: UInt32, surfaceMinutes: UInt16 = 0, mode: UInt8 = 0) -> [UInt8] {
+        var header: [UInt8] = [0x01, 64] + [UInt8](repeating: 0, count: 62)
+        header[10] = 10
+        header[13] = mode
+        header.replaceSubrange(22..<24, with: littleEndian(surfaceMinutes))
+        header.replaceSubrange(24..<28, with: littleEndian(UInt32(90_000_000)))
+        var footer: [UInt8] = [0x0C, 16] + [UInt8](repeating: 0, count: 14)
+        footer.replaceSubrange(8..<12, with: littleEndian(90_000_000 + seconds))
+        return header + footer
+    }
+
+    // MARK: - Ratio
+
+    /// Intent: Since firmware 5.2.11, a Ratio marks its samples with details of
+    /// the transmitter. Taking those marks for another kind of record loses the
+    /// whole profile.
+    func testRatioWithNewAndOldFirmware() throws {
+        func dive(firmware: UInt32, marks: UInt16, pressure: UInt8) -> [UInt8] {
+            var header = [UInt8](repeating: 0, count: 0x36)
+            header.replaceSubrange(1..<3, with: littleEndian(UInt16(2)))
+            header.replaceSubrange(7..<11, with: littleEndian(UInt32(1_700_000_000 - 1_199_145_600)))
+            header.replaceSubrange(0x2A..<0x2E, with: littleEndian(firmware))
+            header[48] = 30 // UTC
+            let samples = [(10, 100), (20, 185)].flatMap { (seconds: UInt32, depth: UInt16) -> [UInt8] in
+                var sample = [UInt8](repeating: 0, count: 0x40)
+                sample.replaceSubrange(2..<6, with: littleEndian(seconds))
+                sample.replaceSubrange(6..<8, with: littleEndian(depth))
+                sample.replaceSubrange(8..<10, with: littleEndian(UInt16(205)))
+                sample[10] = 32
+                sample[49] = pressure
+                sample.replaceSubrange(52..<54, with: littleEndian(marks))
+                return sample
+            }
+            return header + samples
+        }
+        // A pressure over 255 bar does not fit in its byte, so one mark adds 256
+        for (firmware, marks, pressure, expected): (UInt32, UInt16, UInt8, Double) in [
+            (40_001_000, 0, 200, 200), (50_211_000, 0x8003, 200, 200), (50_211_000, 0x8023, 24, 280)
+        ] {
+            let dive = try parse(dive(firmware: firmware, marks: marks, pressure: pressure), .diveSystem, model: 0x61)
+            XCTAssertEqual(dive.datetime, Date(timeIntervalSince1970: 1_700_000_000))
+            XCTAssertEqual(dive.profile.map(\.depth), [10, 18.5])
+            XCTAssertEqual(dive.profile.map(\.temperature), [20.5, 20.5])
+            XCTAssertEqual(dive.gasMixes.map(\.oxygen), [0.32])
+            XCTAssertEqual(dive.profile.map { $0.tankPressures.map(\.pressure) }, [[expected], [expected]])
+        }
     }
 
     // MARK: - Cressi

@@ -278,6 +278,7 @@ shearwater_petrel_device_foreach (dc_device_t *abstract, dc_dive_callback_t call
 			if (header == 0x5A23) {
 				// this is a deleted dive; keep looking
 				offset += RECORD_SIZE;
+				count++;
 				deleted++;
 				continue;
 			}
@@ -294,7 +295,7 @@ shearwater_petrel_device_foreach (dc_device_t *abstract, dc_dive_callback_t call
 
 		// Update the progress state.
 		current += 1;
-		maximum -= RECORD_COUNT - count - deleted;
+		maximum -= RECORD_COUNT - count + deleted;
 
 		// Append the manifest records to the main buffer.
 		if (!dc_buffer_append (manifests, data, count * RECORD_SIZE)) {
@@ -305,7 +306,7 @@ shearwater_petrel_device_foreach (dc_device_t *abstract, dc_dive_callback_t call
 		}
 
 		// Stop downloading manifest if there are no more records.
-		if (count + deleted != RECORD_COUNT)
+		if (count != RECORD_COUNT)
 			break;
 	}
 
@@ -379,7 +380,7 @@ shearwater_petrel_device_timesync (dc_device_t *abstract, const dc_datetime_t *d
 	unsigned int hardware = array_uint16_be (rsp_hardware);
 	unsigned int model = shearwater_common_get_model (device, hardware);
 
-	if (model == TERIC) {
+	if (model == TERIC || model == TERN) {
 		return shearwater_common_timesync_utc (device, datetime);
 	} else {
 		return shearwater_common_timesync_local (device, datetime);

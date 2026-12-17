@@ -37,6 +37,18 @@ Changes in this fork since upstream's 1.4.1.
 - The computer's own dive time, depths and time zone were ignored
 - Tank pressure, PPO2 and setpoint were repeated after a Shearwater lost them
 - Dates that do not exist were turned into other dates
+- Shearwater: one dive was left out of a download for every dive deleted on the
+  computer, a Tern's dates ignored its time zone, and positions without a
+  satellite fix were reported
+- Suunto and Divesoft: messages sent back to back could be lost
+- Ratio: every sample was lost with firmware 5.2.11 or later
+- Mares: one dive without a profile ended the download
+- Halcyon: the dive mode, dive time and headings were wrong, and more than 10
+  tanks overwrote memory
+- Divesoft setpoints and headings, Geo Air gases, and Apeks DSX helium and water
+  type were wrong
+- Aqualung i330R and Apeks DSX: damaged packets are asked for again
+- A heading was repeated on every point after the one it was recorded at
 - Damaged dives could use all memory, read past their end, or produce a tank
   that cannot be saved as JSON
 

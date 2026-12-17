@@ -84,13 +84,15 @@ final class DiveParsingTests: XCTestCase {
         XCTAssertEqual(point.tts, 540)
     }
 
-    func testBookmarkAndHeadingReachThePoint() throws {
+    /// Intent: A diver tags a heading at one moment. Repeating it on every later
+    /// point would show them facing one way for the rest of the dive.
+    func testBookmarkAndHeadingReachOnlyTheirOwnPoint() throws {
         let dive = try parse(SyntheticShearwaterDive(samples: [
             .init(depth: 5), .init(depth: 10, bookmark: true), .init(depth: 5)
         ]))
 
         XCTAssertEqual(dive.profile.map { $0.events.map(\.kind) }, [[], [.bookmark], []])
-        XCTAssertEqual(dive.profile.map(\.bearing), [nil, 270, 270])
+        XCTAssertEqual(dive.profile.map(\.bearing), [nil, 270, nil])
     }
 
     // MARK: - Identity
@@ -121,17 +123,19 @@ final class DiveParsingTests: XCTestCase {
         XCTAssertEqual(components, DateComponents(year: 2023, month: 11, day: 14, hour: 22, minute: 13, second: 20))
     }
 
-    /// Intent: A Teric records its own time zone. A dive made abroad and
+    /// Intent: A Teric or Tern records its own time zone. A dive made abroad and
     /// downloaded at home must keep the time it really happened.
     func testDateUsesTheComputersTimeZoneWhenItReportsOne() throws {
-        var teric = simpleDive
-        teric.model = 8
-        teric.utcOffsetMinutes = 120
-        teric.daylightSaving = true
-        let dive = try parse(teric)
+        for model: UInt8 in [8, 12] {
+            var abroad = simpleDive
+            abroad.model = model
+            abroad.utcOffsetMinutes = 120
+            abroad.daylightSaving = true
+            let dive = try parse(abroad)
 
-        XCTAssertEqual(dive.timeZoneOffset, 3 * 3600)
-        XCTAssertEqual(dive.datetime, Date(timeIntervalSince1970: 1_700_000_000 - 3 * 3600))
+            XCTAssertEqual(dive.timeZoneOffset, 3 * 3600)
+            XCTAssertEqual(dive.datetime, Date(timeIntervalSince1970: 1_700_000_000 - 3 * 3600))
+        }
     }
 
     // MARK: - Settings
@@ -168,8 +172,21 @@ final class DiveParsingTests: XCTestCase {
     func testLocationHasNoInventedAltitude() throws {
         var located = simpleDive
         located.location = (latitude: 2_750_000, longitude: -8_030_000)
+        located.logVersion = 17
         XCTAssertEqual(try parse(located).location, .init(latitude: 27.5, longitude: -80.3))
         XCTAssertNil(try parse(simpleDive).location)
+    }
+
+    /// Intent: Without a satellite fix the position is left over or made up. It
+    /// must not put a dive somewhere the diver never was.
+    func testLocationWithoutASatelliteFixIsIgnored() throws {
+        var located = simpleDive
+        located.location = (latitude: 2_750_000, longitude: -8_030_000)
+        located.logVersion = 17
+        for status: UInt8 in [0, 1, 0x10, 0xFF] {
+            located.locationStatus = status
+            XCTAssertNil(try parse(located).location)
+        }
     }
 
     // MARK: - Tanks and sensors

@@ -101,7 +101,7 @@ shearwaterPetrel/36 model 6: 6 points, 5224.3 m, 13362923.0 s, 8 gases, 2 tanks,
 shearwaterPetrel/37 model 5: 5 points, 3493.7 m, 12175201.0 s, 1 gases, 0 tanks, fdaa9eff4da90bc1
 shearwaterPetrel/38 model 6: 0 points, 3315.8 m, 2752647.0 s, 3 gases, 4 tanks, 62e170c236d1a6ef
 shearwaterPetrel/39 model 6: 8 points, 4469.0 m, 12866971.0 s, 6 gases, 0 tanks, 72fa52e0d91e1a4d
-shearwaterPetrel/40 model 6: 1 points, 5224.3 m, 13362923.0 s, 4 gases, 1 tanks, 592bd484feda4ee6
+shearwaterPetrel/40 model 6: 1 points, 5224.3 m, 13362923.0 s, 4 gases, 1 tanks, 8b3cbbb71fadcf6
 shearwaterPetrel/41 model 6: 4 points, 2486.8 m, 1045280.0 s, 0 gases, 4 tanks, dbff5adf7cf4c62a
 shearwaterPetrel/42 model 9: 1 points, 79.1 m, 1668722.0 s, 0 gases, 0 tanks, af3d5b056e9b9808
 shearwaterPetrel/43 model 13: 6 points, 4057.2 m, 13791926.0 s, 8 gases, 2 tanks, f76e6dcb7ce6d3cb
@@ -172,7 +172,7 @@ hwOstc3/47 model 59: 24 points, 13.12 m, 3198947.0 s, 14 gases, 0 tanks, a28666a
 hwOstc3/48 model 18: 5 points, 0.0 m, 3886084.0 s, 4 gases, 0 tanks, 64bd2b83721be4a4
 hwOstc3/49 model 18: 3 points, 0.0 m, 3886084.0 s, 4 gases, 0 tanks, 7d808532ddf1b547
 hwOstc3/50 model 17: 4 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, e679309280a9b785
-hwOstc3/51 model 18: 18 points, 0.0 m, 3895864.0 s, 7 gases, 0 tanks, a4ee7730bf700cd2
+hwOstc3/51 model 18: 18 points, 0.0 m, 3895864.0 s, 7 gases, 0 tanks, be8a06608fb7c018
 hwOstc3/52 model 27: 13 points, 117.68 m, 7200.0 s, 5 gases, 0 tanks, 6209bf6cb60b231c
 hwOstc3/53 model 27: 9 points, 117.68 m, 7200.0 s, 5 gases, 0 tanks, 59e18187d9e9d4d5
 hwOstc3/54 model 27: 6 points, 117.68 m, 7200.0 s, 6 gases, 0 tanks, 7da692d10cf1338d
@@ -238,10 +238,10 @@ uwatecSmart/13 model 52: invalidParameters
 uwatecSmart/14 model 52: invalidParameters
 uwatecSmart/15 model 52: invalidParameters
 uwatecSmart/16 model 40: invalidParameters
-uwatecSmart/17 model 23: 6 points, 476.2731707317073 m, 998400.0 s, 0 gases, 0 tanks, 328cd0e7f83a855b
+uwatecSmart/17 model 23: 6 points, 476.2731707317073 m, 998400.0 s, 0 gases, 0 tanks, 4186c373fec65a93
 uwatecSmart/18 model 81: 25 points, 1.2292682926829268 m, 122880.0 s, 0 gases, 0 tanks, 42a00e98666b15fc
 uwatecSmart/19 model 81: 23 points, 62.74 m, 3817740.0 s, 0 gases, 0 tanks, 6e95fb99b3db0f75
-uwatecSmart/20 model 49: 63 points, 2.56 m, 0.0 s, 0 gases, 1 tanks, c4832e19fec73f5d
+uwatecSmart/20 model 49: 63 points, 2.56 m, 0.0 s, 0 gases, 1 tanks, 5fad47d3c2761a39
 uwatecSmart/21 model 40: 33 points, 8.61 m, 936960.0 s, 1 gases, 1 tanks, 34c348e11c2b4cba
 uwatecSmart/22 model 37: invalidParameters
 uwatecSmart/23 model 81: 30 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 768b99f74f3b22b4
@@ -271,7 +271,7 @@ oceanicAtom2/13 model 17993: 0 points, 28.098750000000003 m, 0.0 s, 3 gases, 0 t
 oceanicAtom2/14 model 18003: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 8190b279cec512d8
 oceanicAtom2/15 model 17992: 0 points, 2.5527 m, 0.0 s, 3 gases, 0 tanks, 20205975cece4d81
 oceanicAtom2/16 model 18004: 0 points, 14.630400000000002 m, 0.0 s, 3 gases, 0 tanks, d36a27499245f4b4
-oceanicAtom2/17 model 18251: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 9e8b36d3a555c078
+oceanicAtom2/17 model 18251: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 5ba39e7f67094e03
 oceanicAtom2/18 model 18003: 1 points, 0.0 m, 2.0 s, 3 gases, 0 tanks, 4b711df3458478e9
 oceanicAtom2/19 model 17993: 1 points, 68.98005 m, 2.0 s, 3 gases, 0 tanks, 678984d936544eb4
 oceanicAtom2/20 model 17746: 0 points, 0.0 m, 0.0 s, 4 gases, 0 tanks, d097e521448c4b58
@@ -281,10 +281,10 @@ oceanicAtom2/23 model 17746: 1 points, 0.0 m, 2.0 s, 4 gases, 0 tanks, 3018f85d9
 oceanicAtom2/24 model 17992: 2 points, 1.6954500000000001 m, 4.0 s, 3 gases, 0 tanks, cdd3d5bea41ad03a
 oceanicAtom2/25 model 18001: 0 points, 76.6953 m, 0.0 s, 4 gases, 0 tanks, 71aa38f32e90556
 oceanicAtom2/26 model 18243: 1 points, 24.86025 m, 1111.0 s, 3 gases, 0 tanks, e71846798eb51cde
-oceanicAtom2/27 model 18251: 1 points, 35.8521 m, 2.0 s, 3 gases, 0 tanks, 5c87891f02d7fa42
+oceanicAtom2/27 model 18251: 1 points, 35.8521 m, 2.0 s, 3 gases, 0 tanks, f452eca864a43f09
 oceanicAtom2/28 model 17991: 0 points, 39.0144 m, 0.0 s, 1 gases, 0 tanks, 988bd26f3a73e25e
 oceanicAtom2/29 model 18242: 0 points, 43.262550000000005 m, 0.0 s, 3 gases, 0 tanks, d73fb8796c92a370
-oceanicAtom2/30 model 18251: 1 points, 72.52335000000001 m, 15.0 s, 3 gases, 0 tanks, ec2d7d19869d1771
+oceanicAtom2/30 model 18251: 1 points, 72.52335000000001 m, 15.0 s, 3 gases, 0 tanks, aed0f3e54c78d3ca
 oceanicAtom2/31 model 18243: 1 points, 4.019550000000001 m, 25240.0 s, 3 gases, 0 tanks, dfd9382e00522ea0
 oceanicAtom2/32 model 17754: 0 points, 2.57175 m, 0.0 s, 4 gases, 0 tanks, 68e3e80ad8bd20cc
 oceanicAtom2/33 model 18243: 1 points, 2.7622500000000003 m, 36720.0 s, 3 gases, 0 tanks, b1c9dc3a76c51941
@@ -321,15 +321,15 @@ pelagicI330R/14 model 18253: 3 points, 1443.5328000000002 m, 0.0 s, 3 gases, 0 t
 pelagicI330R/15 model 18244: 5 points, 0.0 m, 840.0 s, 3 gases, 0 tanks, 9564ada0765ee7a6
 pelagicI330R/16 model 18244: 7 points, 0.0 m, 798.0 s, 3 gases, 0 tanks, 23d16967b5f3dbbc
 pelagicI330R/17 model 18244: 9 points, 1872.6912000000002 m, 0.0 s, 3 gases, 0 tanks, bb04ff00e84f75ee
-pelagicI330R/18 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 1285d693c35ede82
-pelagicI330R/19 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, f6737d2f9aec432d
-pelagicI330R/20 model 18241: 1 points, 6.46176 m, 215.0 s, 0 gases, 0 tanks, 567d36caac421001
-pelagicI330R/21 model 18241: 1 points, 0.0 m, 127.0 s, 6 gases, 0 tanks, d18fb0df7b812b4f
-pelagicI330R/22 model 18241: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 38e03029710ad2df
-pelagicI330R/23 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 9410645936ef0685
-pelagicI330R/24 model 18241: 1 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, f729a49cd70c96b9
-pelagicI330R/25 model 18241: 2 points, 0.0 m, 344.0 s, 6 gases, 0 tanks, c75b07192720bb0a
-pelagicI330R/26 model 18241: 9 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 86411003379d0032
+pelagicI330R/18 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 9d68ce2dd1fa5105
+pelagicI330R/19 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 74aeda3b0822d721
+pelagicI330R/20 model 18241: 1 points, 6.46176 m, 215.0 s, 0 gases, 0 tanks, 4ec6faf1dcc91f05
+pelagicI330R/21 model 18241: 1 points, 0.0 m, 127.0 s, 6 gases, 0 tanks, faf5084aef3c754e
+pelagicI330R/22 model 18241: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, dac9113cebbb8daf
+pelagicI330R/23 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, e1471e3fa3034a82
+pelagicI330R/24 model 18241: 1 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 995d6ad0f219488d
+pelagicI330R/25 model 18241: 2 points, 0.0 m, 344.0 s, 6 gases, 0 tanks, c9186d924e8f18a
+pelagicI330R/26 model 18241: 9 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 80d87d088f2bdd42
 pelagicI330R/27 model 18244: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
 pelagicI330R/28 model 18241: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
 maresIconHD/0 model 24: 1 points, 0.0 m, 4294967117.0 s, 2 gases, 0 tanks, 282ba399b2999a0
@@ -489,20 +489,20 @@ divesoftFreedom/23 model 19: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 28d6a
 divesoftFreedom/24 model 19: 1 points, 30.0 m, 1800.0 s, 3 gases, 3 tanks, e85e3e318f6de7a9
 divesoftFreedom/25 model 10: 3 points, 30.0 m, 1800.0 s, 4 gases, 3 tanks, 7a42d95c05dd84de
 divesoftFreedom/26 model 19: invalidParameters
-divesoftFreedom/27 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 6dc489f2412b0e96
+divesoftFreedom/27 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, f3d9f17ac6c78d51
 divesoftFreedom/28 model 19: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, ac5db72c1e4d6acb
-divesoftFreedom/29 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 1 tanks, efcd60d4b689acb4
-divesoftFreedom/30 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 4da4a0976a03be51
-divesoftFreedom/31 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 4da4a0976a03be51
-divesoftFreedom/32 model 19: 2 points, 30.0 m, 1800.0 s, 3 gases, 0 tanks, fab740913b6cd71f
-divesoftFreedom/33 model 19: 5 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, dad2334518646ab5
+divesoftFreedom/29 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 1 tanks, a3b5e3478ef3eee4
+divesoftFreedom/30 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 2cc23ae2390600d2
+divesoftFreedom/31 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 2cc23ae2390600d2
+divesoftFreedom/32 model 19: 2 points, 30.0 m, 1800.0 s, 3 gases, 0 tanks, d1b604c97cbc814a
+divesoftFreedom/33 model 19: 5 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, b66b072f38b9ac5f
 divesoftFreedom/34 model 19: 4 points, 30.0 m, 1800.0 s, 10 gases, 4 tanks, 3d1ad647136bf4ff
 divesoftFreedom/35 model 19: 4 points, 30.0 m, 1800.0 s, 12 gases, 4 tanks, f01926b3fdde3f52
 divesoftFreedom/36 model 19: 5 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, b9c256c68973fb67
-divesoftFreedom/37 model 10: 4 points, 30.0 m, 1800.0 s, 6 gases, 2 tanks, 977f2d2a8032b37
-divesoftFreedom/38 model 10: 5 points, 0.02 m, 0.0 s, 10 gases, 1 tanks, 7266d8ad10aff22d
-divesoftFreedom/39 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, d499995e38a25a42
-divesoftFreedom/40 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, c0ef9c9f35afdd1d
+divesoftFreedom/37 model 10: 4 points, 30.0 m, 1800.0 s, 6 gases, 2 tanks, bc70248834f4b89a
+divesoftFreedom/38 model 10: 5 points, 0.02 m, 0.0 s, 10 gases, 1 tanks, 3ca89a775b2f851f
+divesoftFreedom/39 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, d341330429418f2a
+divesoftFreedom/40 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, bb3ef5bccbc62549
 divesoftFreedom/41 model 10: parserCreationFailed(__C.dc_status_t(rawValue: -9))
 divesoftFreedom/42 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
 divesoftFreedom/43 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
@@ -553,7 +553,7 @@ cressiGoa/22 model 10: parserCreationFailed(__C.dc_status_t(rawValue: -9))
 diveSystem/0 model 99: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, c75ff6ffc96e2674
 diveSystem/1 model 134: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 7aaf2fe8343267cc
 diveSystem/2 model 99: 1 points, 0.0 m, 1510998016.0 s, 1 gases, 0 tanks, 5cd090612b419ee
-diveSystem/3 model 99: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, c9425b7656533f9e
+diveSystem/3 model 99: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 4ba799afc0c32c7
 diveSystem/4 model 130: 1 points, 0.0 m, 244.0 s, 1 gases, 0 tanks, 955a5316e64ce072
 diveSystem/5 model 129: 1 points, 4403.2 m, 1811964928.0 s, 1 gases, 0 tanks, 308b771c6f24d8b9
 diveSystem/6 model 146: 1 points, 5964.8 m, 0.0 s, 1 gases, 0 tanks, 58907bee7335b934
@@ -581,12 +581,12 @@ diveSystem/27 model 97: parserCreationFailed(__C.dc_status_t(rawValue: -9))
 diveSystem/28 model 97: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
 diveSystem/29 model 100: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
 diveSystem/30 model 101: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
-halcyonSymbios/0 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 87c5f0ee0eeed1c1
+halcyonSymbios/0 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 3d9ffe05ec905ed1
 halcyonSymbios/1 model 7: 1 points, 0.0 m, 0.0 s, 2 gases, 0 tanks, c55ec70453a6fab2
 halcyonSymbios/2 model 7: 1 points, 573.44 m, 0.0 s, 1 gases, 0 tanks, 526536b0aabcbd2a
 halcyonSymbios/3 model 7: 2 points, 647.68 m, 0.0 s, 0 gases, 0 tanks, 99403800a804d810
 halcyonSymbios/4 model 7: 1 points, 573.44 m, 0.0 s, 0 gases, 0 tanks, de115a2d23ffc150
-halcyonSymbios/5 model 7: 1 points, 573.44 m, 0.0 s, 0 gases, 0 tanks, a22e0c0b42860a57
+halcyonSymbios/5 model 7: 1 points, 573.44 m, 0.0 s, 0 gases, 0 tanks, a9441795d58a9a4a
 halcyonSymbios/6 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 3a0991038b6db1fb
 halcyonSymbios/7 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 135098ff64aa18be
 halcyonSymbios/8 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 135098ff64aa18be

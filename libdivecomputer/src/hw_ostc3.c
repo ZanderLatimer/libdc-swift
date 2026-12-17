@@ -895,10 +895,10 @@
  
 		 // Verify the header in the logbook and profile are identical.
 		 if (memcmp (profile + HDR_FULL_VERSION, header + offset + logbook->version, 1) != 0 ||
-			 compact ?
+			 (compact ?
 			 memcmp (profile + HDR_FULL_SUMMARY, header + offset + HDR_COMPACT_SUMMARY, 10) != 0 ||
 			 memcmp (profile + HDR_FULL_NUMBER, header + offset + HDR_COMPACT_NUMBER, 2) != 0 :
-			 memcmp (profile + HDR_FULL_SUMMARY, header + offset + HDR_FULL_SUMMARY, RB_LOGBOOK_SIZE_FULL - HDR_FULL_SUMMARY) != 0) {
+			 memcmp (profile + HDR_FULL_SUMMARY, header + offset + HDR_FULL_SUMMARY, RB_LOGBOOK_SIZE_FULL - HDR_FULL_SUMMARY) != 0)) {
 			 ERROR (abstract->context, "Unexpected profile header.");
 			 free (profile);
 			 free (header);

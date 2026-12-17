@@ -446,7 +446,7 @@ oceanic_atom2_parser_cache (oceanic_atom2_parser_t *parser)
 		o2_offset = 0x30;
 		ngasmixes = 4;
 		o2_step = 2;
-	} else if (parser->model == I470TC) {
+	} else if (parser->model == I470TC || parser->model == GEOAIR) {
 		o2_offset = 0x28;
 		ngasmixes = 3;
 		o2_step = 2;
@@ -459,7 +459,7 @@ oceanic_atom2_parser_cache (oceanic_atom2_parser_t *parser)
 	} else if (parser->model == DSX) {
 		if (mode < DSX_SIDEGAUGE) {
 			o2_offset = parser->logbooksize + 0x89 + mode * 16;
-			he_offset = parser->logbooksize + 0xB9 + mode * 16;
+			he_offset = 0xB9 + mode * 16;
 			ngasmixes = 6;
 		} else {
 			ngasmixes = 0;
@@ -477,9 +477,8 @@ oceanic_atom2_parser_cache (oceanic_atom2_parser_t *parser)
 	for (unsigned int i = 0; i < ngasmixes; ++i) {
 		if (data[o2_offset + i * o2_step]) {
 			parser->oxygen[i] = data[o2_offset + i * o2_step];
-			// The i330R uses 20 as "Air" and 21 as 21% Nitrox
-			if ((parser->model == I330R || parser->model == I330R_C) &&
-				parser->oxygen[i] == 20) {
+			// Some models use 20 as "Air" and 21 as 21% Nitrox
+			if (parser->oxygen[i] == 20 && !he_offset) {
 				parser->oxygen[i] = 21;
 			}
 		} else {
@@ -570,7 +569,7 @@ oceanic_atom2_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, uns
 					water->type = DC_WATER_SALT;
 				}
 				water->density = 0.0;
-			} else if (parser->model == I330R || parser->model == I330R_C || parser->model == DSX) {
+			} else if (parser->model == I330R || parser->model == I330R_C) {
 				unsigned int settings = array_uint32_le (data + parser->logbooksize + 12);
 				if (settings & 0x10000) {
 					water->type = DC_WATER_FRESH;

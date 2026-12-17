@@ -50,11 +50,13 @@ struct SyntheticShearwaterDive {
     var model: UInt8 = 11
     var maxDepthDecimetres: UInt16 = 305
     var divetimeSeconds: UInt32 = 1234
-    /// Teric only: hours ahead of GMT, written in the computer's minutes
+    /// Teric and Tern only: hours ahead of GMT, written in the computer's minutes
     var utcOffsetMinutes: Int32 = 0
     var daylightSaving = false
     /// Latitude and longitude in hundred-thousandths of a degree
     var location: (latitude: Int32, longitude: Int32)?
+    /// What the satellite receiver had: 1 is no position, 3 is a full one
+    var locationStatus: UInt8 = 3
 
     /// The bytes the computer uses to identify the dive, which are its date.
     var fingerprint: Data { Data(bytes[12..<16]) }
@@ -104,6 +106,7 @@ struct SyntheticShearwaterDive {
 
         if let location {
             var opening9 = Self.record(0x19)
+            opening9[16] = locationStatus
             opening9.write(UInt32(bitPattern: location.latitude), at: 21)
             opening9.write(UInt32(bitPattern: location.longitude), at: 25)
             records.append(opening9)

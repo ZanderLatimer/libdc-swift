@@ -128,8 +128,23 @@ final class ShearwaterDownloadTests: XCTestCase {
         ])
         let result = try download(from: computer)
         XCTAssertNil(result.error)
-        XCTExpectFailure("Fixed in libdivecomputer by 0194f09, which the vendored copy does not have yet") {
-            XCTAssertEqual(result.dives.map(\.fingerprint), [dive(3).fingerprint, dive(1).fingerprint])
+        XCTAssertEqual(result.dives.map(\.fingerprint), [dive(3).fingerprint, dive(1).fingerprint])
+    }
+
+    /// Intent: The same across pages, wherever the deleted dives are: at the
+    /// start, the end, or either side of a page break. The only dives missing
+    /// may be the deleted ones.
+    func testOnlyDeletedDivesAreMissing() throws {
+        let page = SimulatedShearwater.entriesPerPage
+        let days = Array((0..<page * 2 + 5).reversed())
+        for deleted: Set<Int> in [[0], [1, 2, 3], [page - 1], [page - 1, page], [page, page * 2 + 4], Set(0..<page)] {
+            let entries = days.enumerated().map {
+                SimulatedShearwater.Entry(dive: dive($0.element), isDeleted: deleted.contains($0.offset))
+            }
+            let result = try download(from: SimulatedShearwater(entries, notificationSize: 180))
+            XCTAssertNil(result.error)
+            let kept = days.enumerated().filter { !deleted.contains($0.offset) }.map { dive($0.element).fingerprint }
+            XCTAssertEqual(result.dives.map(\.fingerprint), kept, "Deleted: \(deleted.sorted())")
         }
     }
 

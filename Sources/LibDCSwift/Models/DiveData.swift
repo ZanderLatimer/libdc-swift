@@ -161,7 +161,7 @@ public struct DiveProfilePoint: Hashable, Codable, Sendable {
     public let rbt: UInt32?
     /// Heart rate (beats per minute)
     public let heartbeat: UInt32?
-    /// Compass heading (degrees)
+    /// Compass heading (degrees), only where the computer recorded one
     public let bearing: UInt32?
     /// Rebreather oxygen setpoint (bar)
     public let setpoint: Double?

@@ -70,7 +70,8 @@ final class SampleCollector {
     /// sample's other readings and events. A sample is therefore written out
     /// when the next time reading arrives, and the last one by `finish()`.
     /// Readings a sample does not repeat carry forward from the previous
-    /// sample, except live ones the driver would have sent if it had them.
+    /// sample, except headings, and live ones the driver would have sent if it
+    /// had them.
     /// - Parameters:
     ///   - type: The kind of reading
     ///   - value: The reading; only the member matching `type` is valid
@@ -92,6 +93,8 @@ final class SampleCollector {
                 rbt = nil
                 setpoint = nil
             }
+            // Sent with every sample, or only where the diver marked one
+            bearing = nil
             time = TimeInterval(value.time) / 1000.0
             hasPendingSample = true
 
