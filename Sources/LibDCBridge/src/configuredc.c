@@ -298,13 +298,12 @@ dc_status_t close_ble_device(device_data_t *data) {
         return DC_STATUS_INVALIDARGS;
     }
 
-    // Only compared below, after the stream has released the manager
-    const void *manager = data->iostream ? ((ble_stream_t *)data->iostream)->ble_object->manager : NULL;
+    // Before closing, while the stream still retains the manager
+    if (data->iostream) {
+        clearBLEManagerIfCurrent(((ble_stream_t *)data->iostream)->ble_object->manager);
+    }
 
     dc_status_t rc = close_device_data(data);
-    if (manager) {
-        clearBLEManagerIfCurrent(manager);
-    }
     free(data);
     return rc;
 }

@@ -506,6 +506,21 @@ final class DeviceLogTests: XCTestCase {
         XCTAssertTrue(messages.contains { $0.level > .error })
     }
 
+    /// Intent: The bytes exchanged include the user's dives, the serial number
+    /// and any PIN or access code. An app logging at `info` must not collect
+    /// them by accident.
+    func testExchangedBytesAreOnlyLoggedAtDebug() {
+        record(level: .info)
+        failToOpen()
+        XCTAssertFalse(messages.contains { $0.text.contains("data=") }, "\(messages)")
+
+        record(level: .debug)
+        failToOpen()
+        let dumps = messages.filter { $0.text.contains("data=") }
+        XCTAssertFalse(dumps.isEmpty)
+        XCTAssertTrue(dumps.allSatisfy { $0.level == .debug })
+    }
+
     func testNothingIsDeliveredOnceTheHandlerIsRemoved() {
         record(level: .debug)
         DeviceLog.setHandler(nil)

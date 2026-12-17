@@ -30,6 +30,11 @@ void bridge_log(dc_loglevel_t level, const char *format, ...) {
 
 static void forward_context_message(dc_context_t *context, dc_loglevel_t level, const char *file,
     unsigned int line, const char *function, const char *message, void *userdata) {
+    // libdivecomputer's info messages trace the transport, including every byte
+    // exchanged, so they count as debug here
+    if (level == DC_LOGLEVEL_INFO) {
+        level = DC_LOGLEVEL_DEBUG;
+    }
     bridge_log(level, "%s", message);
 }
 

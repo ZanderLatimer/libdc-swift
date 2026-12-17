@@ -11,7 +11,8 @@ public enum DeviceLog {
         case warning
         case info
         /// Includes every byte exchanged with the dive computer, which covers
-        /// the user's dives and the computer's serial number.
+        /// the user's dives, the computer's serial number, and any PIN or
+        /// access code. Not for release builds.
         case debug
 
         public static func < (lhs: Level, rhs: Level) -> Bool { lhs.rawValue < rhs.rawValue }
