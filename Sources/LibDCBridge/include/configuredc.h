@@ -66,17 +66,21 @@ typedef void (*dc_sample_callback_t)(dc_sample_type_t type,
  * @param family: Device family to match
  * @param model: Device model to match
  * @return DC_STATUS_SUCCESS on success
- * @note Caller must free the returned descriptor
+ * @note Release the descriptor with dc_descriptor_free once done with it. It
+ *       points into a read-only table shared by every caller, so it must
+ *       never be modified, and today releasing it does nothing.
  */
 dc_status_t find_descriptor_by_model(dc_descriptor_t **out_descriptor, 
     dc_family_t family, unsigned int model);
 
 /**
- * Finds a device descriptor by BLE device name
+ * Finds a device descriptor by advertised BLE device name
  * @param out_descriptor: Output parameter for found descriptor
  * @param name: Device name to match
  * @return DC_STATUS_SUCCESS on success
- * @note Caller must free the returned descriptor
+ * @note Release the descriptor with dc_descriptor_free once done with it. It
+ *       points into a read-only table shared by every caller, so it must
+ *       never be modified, and today releasing it does nothing.
  */
 dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char *name);
 
@@ -88,7 +92,8 @@ dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char
  * @param name: Device name to identify
  * @param family: Output parameter for device family
  * @param model: Output parameter for device model
- * @return DC_STATUS_SUCCESS on success
+ * @return DC_STATUS_SUCCESS on success, DC_STATUS_UNSUPPORTED if the name is
+ *         not a known dive computer, DC_STATUS_INVALIDARGS for a NULL argument
  */
 dc_status_t get_device_info_from_name(const char *name, dc_family_t *family, unsigned int *model);
 

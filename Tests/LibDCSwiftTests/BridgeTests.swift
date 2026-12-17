@@ -49,10 +49,6 @@ class CBridgeDescriptorTests: XCTestCase {
         dc_descriptor_free(descriptor)
     }
 
-    /// NOTE: find_descriptor_by_name has a permissive fallback that uses
-    /// libdivecomputer's dc_descriptor_filter(). Names containing substrings
-    /// of known devices (e.g. "G2", "S1", "Computer") may false-positive.
-    /// Use a name with no overlap to test the rejection path.
     func testFindDescriptorByNameUnknownReturnsUnsupported() {
         var descriptor: OpaquePointer?
         let rc = find_descriptor_by_name(&descriptor, "XYZZY_9876")

@@ -23,11 +23,13 @@ final class PublicInitialiserTests: XCTestCase {
         XCTAssertEqual(model.modelID, 3)
     }
 
-    /// Equality ignores `id` and `name`, so a model Diver constructs matches
-    /// the corresponding entry in `supportedModels`.
+    /// A model Diver restores from its own storage must match the entry it was
+    /// saved from, including its identifier, or a saved selection is lost.
     func testConstructedModelEqualsTheSupportedEntry() {
-        let model = DeviceConfiguration.ComputerModel(name: "Any name", family: .shearwaterPetrel, modelID: 3)
+        let model = DeviceConfiguration.ComputerModel(name: "Shearwater Petrel 2",
+                                                      family: .shearwaterPetrel, modelID: 3)
 
-        XCTAssertTrue(DeviceConfiguration.supportedModels.contains(model))
+        let entry = DeviceConfiguration.supportedModels.first { $0 == model }
+        XCTAssertEqual(entry?.id, model.id)
     }
 }

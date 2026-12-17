@@ -7,6 +7,7 @@
 #include "iostream-private.h"
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdlib.h>
 
 /*--------------------------------------------------------------------
@@ -385,6 +386,10 @@ dc_status_t find_descriptor_by_model(dc_descriptor_t **out_descriptor,
     dc_descriptor_t *descriptor = NULL;
     dc_status_t rc;
 
+    if (!out_descriptor) {
+        return DC_STATUS_INVALIDARGS;
+    }
+
     rc = dc_descriptor_iterator(&iterator);
     if (rc != DC_STATUS_SUCCESS) {
         printf("Failed to create descriptor iterator: %d\n", rc);
@@ -415,6 +420,10 @@ dc_status_t create_parser_for_device(dc_parser_t **parser, dc_context_t *context
     dc_status_t rc;
     dc_descriptor_t *descriptor = NULL;
 
+    if (!parser || !data) {
+        return DC_STATUS_INVALIDARGS;
+    }
+
     rc = find_descriptor_by_model(&descriptor, family, model);
     if (rc != DC_STATUS_SUCCESS) {
         return rc;
@@ -428,42 +437,50 @@ dc_status_t create_parser_for_device(dc_parser_t **parser, dc_context_t *context
 }
 
 /*--------------------------------------------------------------------
- * Helper function to find a matching BLE device descriptor by name
+ * Matching of advertised BLE names. Comparisons ignore case, as
+ * libdivecomputer's own name filters do.
  *------------------------------------------------------------------*/
 struct name_pattern {
-    const char *prefix;
+    const char *pattern;
     const char *vendor;
     const char *product;
     enum {
-        MATCH_EXACT,    // Full string match
-        MATCH_PREFIX,   // Prefix match only
-        MATCH_CONTAINS  // Substring match
+        MATCH_EXACT,         // The whole name
+        MATCH_PREFIX,        // The start of the name
+        MATCH_PREFIX_NUMBER, // The start of the name, then digits only
+        MATCH_CONTAINS       // Anywhere in the name
     } match_type;
 };
 
-// Define known name patterns - order matters, more specific patterns first
+// Known names. Order matters: the first match wins, so a longer name comes
+// before any shorter name it starts with. Short codes are matched exactly
+// because they are common fragments of other products' names. Every row must
+// name a vendor and product that exist in libdivecomputer's descriptor table.
 static const struct name_pattern name_patterns[] = {
     // Shearwater dive computers
-    { "Predator", "Shearwater", "Predator", MATCH_EXACT },
-    { "Perdix 2", "Shearwater", "Perdix 2", MATCH_EXACT },
-    { "Petrel 3", "Shearwater", "Petrel 3", MATCH_EXACT },
-    { "Petrel", "Shearwater", "Petrel 2", MATCH_EXACT },
-    { "Perdix", "Shearwater", "Perdix", MATCH_EXACT },
-    { "Teric", "Shearwater", "Teric", MATCH_EXACT },
-    { "Peregrine TX", "Shearwater", "Peregrine TX", MATCH_EXACT },
-    { "Peregrine", "Shearwater", "Peregrine TX", MATCH_EXACT },
-    { "NERD 2", "Shearwater", "NERD 2", MATCH_EXACT },
-    { "NERD", "Shearwater", "NERD", MATCH_EXACT },
-    { "Tern", "Shearwater", "Tern", MATCH_EXACT },
+    { "Predator", "Shearwater", "Predator", MATCH_PREFIX },
+    { "Perdix 2", "Shearwater", "Perdix 2", MATCH_PREFIX },
+    { "Petrel 3", "Shearwater", "Petrel 3", MATCH_PREFIX },
+    { "Petrel", "Shearwater", "Petrel 2", MATCH_PREFIX },
+    { "Perdix", "Shearwater", "Perdix", MATCH_PREFIX },
+    { "Teric", "Shearwater", "Teric", MATCH_PREFIX },
+    { "Peregrine TX", "Shearwater", "Peregrine TX", MATCH_PREFIX },
+    { "Peregrine", "Shearwater", "Peregrine", MATCH_PREFIX },
+    { "NERD 2", "Shearwater", "Nerd 2", MATCH_PREFIX },
+    { "NERD", "Shearwater", "Nerd", MATCH_PREFIX },
+    { "Tern", "Shearwater", "Tern", MATCH_PREFIX },
     
     // Suunto dive computers
-    { "EON Steel", "Suunto", "EON Steel", MATCH_EXACT },
-    { "Suunto D5", "Suunto", "D5", MATCH_EXACT },
-    { "EON Core", "Suunto", "EON Core", MATCH_EXACT },
+    { "EON Steel Black", "Suunto", "EON Steel Black", MATCH_PREFIX },
+    { "EON Steel", "Suunto", "EON Steel", MATCH_PREFIX },
+    { "Suunto D5", "Suunto", "D5", MATCH_PREFIX },
+    { "EON Core", "Suunto", "EON Core", MATCH_PREFIX },
     
     // Scubapro dive computers
+    { "G2 TEK", "Scubapro", "G2 TEK", MATCH_EXACT },
     { "G2", "Scubapro", "G2", MATCH_EXACT },
     { "HUD", "Scubapro", "G2 HUD", MATCH_EXACT },
+    { "Galileo 3", "Scubapro", "G3", MATCH_EXACT },
     { "G3", "Scubapro", "G3", MATCH_EXACT },
     { "Aladin", "Scubapro", "Aladin Sport Matrix", MATCH_EXACT },
     { "A1", "Scubapro", "Aladin A1", MATCH_EXACT },
@@ -472,95 +489,148 @@ static const struct name_pattern name_patterns[] = {
     { "Luna 2.0", "Scubapro", "Luna 2.0", MATCH_EXACT },
     
     // Mares dive computers
-    { "Mares Genius", "Mares", "Genius", MATCH_EXACT },
-    { "Sirius", "Mares", "Sirius", MATCH_EXACT },
-    { "Quad Ci", "Mares", "Quad Ci", MATCH_EXACT },
-    { "Puck4", "Mares", "Puck 4", MATCH_EXACT },
+    { "Mares Genius", "Mares", "Genius", MATCH_PREFIX },
+    { "Sirius", "Mares", "Sirius", MATCH_PREFIX },
+    { "Quad Ci", "Mares", "Quad Ci", MATCH_PREFIX },
+    { "Quad2", "Mares", "Quad 2", MATCH_PREFIX },
+    { "Puck4", "Mares", "Puck 4", MATCH_PREFIX },
+    { "Puck Lite", "Mares", "Puck Lite", MATCH_PREFIX },
+    { "Puck Pro U", "Mares", "Puck Pro Ultra", MATCH_PREFIX },
     
-    // Cressi dive computers - use prefix matching
+    // Cressi dive computers
     { "CARESIO_", "Cressi", "Cartesio", MATCH_PREFIX },
     { "GOA_", "Cressi", "Goa", MATCH_PREFIX },
     { "Leonardo", "Cressi", "Leonardo 2.0", MATCH_CONTAINS },
     { "Donatello", "Cressi", "Donatello", MATCH_CONTAINS },
     { "Michelangelo", "Cressi", "Michelangelo", MATCH_CONTAINS },
-    { "Neon", "Cressi", "Neon", MATCH_CONTAINS },
-    { "Nepto", "Cressi", "Nepto", MATCH_CONTAINS },
+    { "Neon", "Cressi", "Neon", MATCH_PREFIX },
+    { "Nepto", "Cressi", "Nepto", MATCH_PREFIX },
     
-    // Heinrichs Weikamp dive computers
-    { "OSTC 3", "Heinrichs Weikamp", "OSTC Plus", MATCH_EXACT },
-    { "OSTC s#", "Heinrichs Weikamp", "OSTC Sport", MATCH_EXACT },
-    { "OSTC s ", "Heinrichs Weikamp", "OSTC Sport", MATCH_EXACT },
-    { "OSTC 4-", "Heinrichs Weikamp", "OSTC 4", MATCH_EXACT },
-    { "OSTC 2-", "Heinrichs Weikamp", "OSTC 2N", MATCH_EXACT },
-    { "OSTC + ", "Heinrichs Weikamp", "OSTC 2", MATCH_EXACT },
-    { "OSTC", "Heinrichs Weikamp", "OSTC 2", MATCH_EXACT },
+    // Heinrichs Weikamp dive computers. The OSTC 2N has no Bluetooth, so a
+    // name starting "OSTC 2-" is an OSTC 2.
+    { "OSTC 3", "Heinrichs Weikamp", "OSTC Plus", MATCH_PREFIX },
+    { "OSTC s#", "Heinrichs Weikamp", "OSTC Sport", MATCH_PREFIX },
+    { "OSTC s ", "Heinrichs Weikamp", "OSTC Sport", MATCH_PREFIX },
+    { "OSTC 4-", "Heinrichs Weikamp", "OSTC 4", MATCH_PREFIX },
+    { "OSTC", "Heinrichs Weikamp", "OSTC 2", MATCH_PREFIX },
     
     // Deepblu dive computers
-    { "COSMIQ", "Deepblu", "Cosmiq+", MATCH_EXACT },
+    { "COSMIQ", "Deepblu", "Cosmiq+", MATCH_PREFIX },
     
     // Oceans dive computers
-    { "S1", "Oceans", "S1", MATCH_EXACT },
+    { "S1", "Oceans", "S1", MATCH_PREFIX },
     
     // McLean dive computers
-    { "McLean Extreme", "McLean", "Extreme", MATCH_EXACT },
+    { "McLean Extreme", "McLean", "Extreme", MATCH_PREFIX },
     
     // Tecdiving dive computers
-    { "DiveComputer", "Tecdiving", "DiveComputer.eu", MATCH_EXACT },
+    { "DiveComputer", "Tecdiving", "DiveComputer.eu", MATCH_PREFIX },
     
     // Ratio dive computers
-    { "DS", "Ratio", "iX3M 2021 GPS Easy", MATCH_EXACT },
-    { "IX5M", "Ratio", "iX3M 2021 GPS Easy", MATCH_EXACT },
-    { "RATIO-", "Ratio", "iX3M 2021 GPS Easy", MATCH_EXACT }
+    { "DS", "Ratio", "iX3M 2021 GPS Easy", MATCH_PREFIX_NUMBER },
+    { "IX5M", "Ratio", "iX3M 2021 GPS Easy", MATCH_PREFIX_NUMBER },
+    { "RATIO-", "Ratio", "iX3M 2021 GPS Easy", MATCH_PREFIX_NUMBER },
+    
+    // Divesoft dive computers
+    { "Freedom", "Divesoft", "Freedom", MATCH_PREFIX },
+    { "Liberty", "Divesoft", "Liberty", MATCH_PREFIX },
+    
+    // Deep Six and the brands that share its hardware
+    { "EXCURSION", "Deep Six", "Excursion", MATCH_EXACT },
+    { "Crest-CR4", "Crest", "CR-4", MATCH_EXACT },
+    { "CENTAURI", "Genesis", "Centauri", MATCH_EXACT },
+    { "ALPHA", "Scorpena", "Alpha", MATCH_EXACT }
 };
+
+static bool name_matches(const char *name, const struct name_pattern *pattern) {
+    size_t length = strlen(pattern->pattern);
+
+    switch (pattern->match_type) {
+    case MATCH_EXACT:
+        return strcasecmp(name, pattern->pattern) == 0;
+    case MATCH_PREFIX:
+        return strncasecmp(name, pattern->pattern, length) == 0;
+    case MATCH_PREFIX_NUMBER:
+        return strncasecmp(name, pattern->pattern, length) == 0 &&
+            strspn(name + length, "0123456789") == strlen(name + length);
+    case MATCH_CONTAINS:
+        return strcasestr(name, pattern->pattern) != NULL;
+    }
+
+    return false;
+}
+
+/*--------------------------------------------------------------------
+ * Whether a descriptor is the model the advertised name encodes, for the
+ * families that put their model number in the name. libdivecomputer's
+ * filter only tells whether the name belongs to the family as a whole, so
+ * without this every such name would resolve to the family's first model.
+ * Returns true for families that do not encode a model.
+ *------------------------------------------------------------------*/
+static bool name_encodes_model(const char *name, dc_descriptor_t *descriptor) {
+    unsigned int model = dc_descriptor_get_model(descriptor);
+    char code[16];
+
+    switch (dc_descriptor_get_type(descriptor)) {
+    case DC_FAMILY_OCEANIC_ATOM2:
+    case DC_FAMILY_PELAGIC_I330R:
+        // Two letters giving the model number, then the serial number
+        snprintf(code, sizeof(code), "%c%c", (int)((model >> 8) & 0xFF), (int)(model & 0xFF));
+        return strncasecmp(name, code, 2) == 0;
+    case DC_FAMILY_CRESSI_GOA:
+        // The model number in hexadecimal, an underscore, then the serial
+        snprintf(code, sizeof(code), "%x_", model);
+        return strncasecmp(name, code, strlen(code)) == 0;
+    case DC_FAMILY_HALCYON_SYMBIOS:
+        // "H" and the model number, or a serial number with the model number
+        // as its fifth and sixth digits
+        snprintf(code, sizeof(code), "H%02u", model);
+        return strncasecmp(name, code, 3) == 0 ||
+            (strlen(name) >= 6 && strncmp(name + 4, code + 1, 2) == 0);
+    default:
+        return true;
+    }
+}
 
 dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char *name) {
     dc_iterator_t *iterator = NULL;
     dc_descriptor_t *descriptor = NULL;
     dc_status_t rc;
 
-    // First try to match against known patterns
-    for (size_t i = 0; i < sizeof(name_patterns)/sizeof(name_patterns[0]); i++) {
-        bool matches = false;
-        
-        switch (name_patterns[i].match_type) {
-            case MATCH_EXACT:
-                matches = (strstr(name, name_patterns[i].prefix) != NULL);
-                break;
-            case MATCH_PREFIX:
-                matches = (strncmp(name, name_patterns[i].prefix,
-                    strlen(name_patterns[i].prefix)) == 0);
-                break;
-            case MATCH_CONTAINS:
-                matches = (strstr(name, name_patterns[i].prefix) != NULL);
-                break;
-        }
-
-        if (matches) {
-            // Create iterator to find matching descriptor
-            rc = dc_descriptor_iterator(&iterator);
-            if (rc != DC_STATUS_SUCCESS) {
-                printf("Failed to create descriptor iterator: %d\n", rc);
-                return rc;
-            }
-
-            while ((rc = dc_iterator_next(iterator, &descriptor)) == DC_STATUS_SUCCESS) {
-                const char *vendor = dc_descriptor_get_vendor(descriptor);
-                const char *product = dc_descriptor_get_product(descriptor);
-
-                if (vendor && product &&
-                    strcmp(vendor, name_patterns[i].vendor) == 0 &&
-                    strcmp(product, name_patterns[i].product) == 0) {
-                    *out_descriptor = descriptor;
-                    dc_iterator_free(iterator);
-                    return DC_STATUS_SUCCESS;
-                }
-                dc_descriptor_free(descriptor);
-            }
-            dc_iterator_free(iterator);
-        }
+    if (!out_descriptor || !name) {
+        return DC_STATUS_INVALIDARGS;
     }
 
-    // Fall back to filter-based matching if no pattern match found
+    // First try to match against known patterns
+    for (size_t i = 0; i < sizeof(name_patterns)/sizeof(name_patterns[0]); i++) {
+        if (!name_matches(name, &name_patterns[i])) {
+            continue;
+        }
+
+        // Create iterator to find matching descriptor
+        rc = dc_descriptor_iterator(&iterator);
+        if (rc != DC_STATUS_SUCCESS) {
+            printf("Failed to create descriptor iterator: %d\n", rc);
+            return rc;
+        }
+
+        while ((rc = dc_iterator_next(iterator, &descriptor)) == DC_STATUS_SUCCESS) {
+            const char *vendor = dc_descriptor_get_vendor(descriptor);
+            const char *product = dc_descriptor_get_product(descriptor);
+
+            if (vendor && product &&
+                strcmp(vendor, name_patterns[i].vendor) == 0 &&
+                strcmp(product, name_patterns[i].product) == 0) {
+                *out_descriptor = descriptor;
+                dc_iterator_free(iterator);
+                return DC_STATUS_SUCCESS;
+            }
+            dc_descriptor_free(descriptor);
+        }
+        dc_iterator_free(iterator);
+    }
+
+    // Fall back to libdivecomputer's own filters if no pattern matches
     rc = dc_descriptor_iterator(&iterator);
     if (rc != DC_STATUS_SUCCESS) {
         return rc;
@@ -570,7 +640,8 @@ dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char
         unsigned int transports = dc_descriptor_get_transports(descriptor);
         
         if ((transports & DC_TRANSPORT_BLE) &&
-            dc_descriptor_filter(descriptor, DC_TRANSPORT_BLE, name)) {
+            dc_descriptor_filter(descriptor, DC_TRANSPORT_BLE, name) &&
+            name_encodes_model(name, descriptor)) {
             *out_descriptor = descriptor;
             dc_iterator_free(iterator);
             return DC_STATUS_SUCCESS;
@@ -588,6 +659,10 @@ dc_status_t find_descriptor_by_name(dc_descriptor_t **out_descriptor, const char
 dc_status_t get_device_info_from_name(const char *name, dc_family_t *family, unsigned int *model) {
     dc_descriptor_t *descriptor = NULL;
     dc_status_t rc;
+
+    if (!family || !model) {
+        return DC_STATUS_INVALIDARGS;
+    }
 
     rc = find_descriptor_by_name(&descriptor, name);
     if (rc != DC_STATUS_SUCCESS) {
