@@ -1,141 +1,115 @@
-# LibDC-Swift
+# libdc-swift
 
-![GitHub forks](https://img.shields.io/github/forks/deepsealabs/libdc-swift?style=social)
-![GitHub stars](https://img.shields.io/github/stars/deepsealabs/libdc-swift?style=social)
-![License](https://img.shields.io/github/license/deepsealabs/libdc-swift)
+A Swift package for talking to dive computers over Bluetooth Low Energy. It
+wraps the C library [libdivecomputer](https://www.libdivecomputer.org/), which
+knows each computer's protocol, and turns downloaded dives into Swift values.
 
-A Swift framework for communicating with dive computers via Bluetooth Low Energy (BLE). Built on top of [libdivecomputer](https://www.libdivecomputer.org/), this package provides a modern Swift API for iOS and macOS applications to interact with various dive computers.
-
-## Features
-
-- 🔍 **BLE Device Scanning and Management:** Discover and manage BLE-enabled dive computers.
-- 📱 **Broad Device Support:** Works with popular dive computer brands such as Suunto, Shearwater, Mares, Pelagic, and others.
-- 📥 **Efficient Dive Log Retrieval:** Retrieve dive logs using a fingerprint system to avoid re-downloading previously fetched dives.
-- 📊 **Comprehensive Data Parsing:** Parse raw dive data and transform it into usable models.
-- 🛠 **Robust Error Handling and Logging:** Built-in mechanisms for tracking and reporting errors.
-- ⏱ **Progress Tracking & Background Support:** Integrated progress updates, and background execution for iOS.
-- 🔄 **Seamless SwiftUI Integration:** Designed to work naturally with SwiftUI for real-time UI updates.
+This is a personal fork of
+[deepsealabs/libdc-swift](https://github.com/deepsealabs/libdc-swift), made for
+one app. It has been cut down to the C library, a bridge and a parser. It does
+no scanning, connecting or storing, and has no user interface: the app does that
+and gives the package a connection to use.
 
 ## Requirements
 
-- iOS 15.0+ / macOS 12.0+
-- Swift 5.10+
-- Xcode 15.0+
+iOS 18 or macOS 15, and Swift 6.2.
 
-## Installation
+## Use
 
-Add LibDC-Swift to your project using Swift Package Manager:
+The app supplies an object conforming to `CoreBluetoothManagerProtocol`, which
+reads from and writes to an already connected `CBPeripheral`. The protocol's
+header describes each method. The optional ones are needed by some computers:
+
+| Method | Needed for |
+|---|---|
+| `setReadTimeout(_:)` | Retrying lost packets, and noticing quickly that a computer has gone |
+| `purgeReceivedData()` | Recovering cleanly after an error |
+| `readCharacteristic(_:)` | Cressi |
+| `requestPINCode()`, `storedAccessCode()`, `storeAccessCode(_:)` | Aqualung i330R and Apeks DSX |
+
+Every call below blocks, so run the whole session in one task away from the
+main thread.
 
 ```swift
-dependencies: [
-    .package(url: "https://github.com/deepsealabs/libdc-swift", from: "1.3.0")
-]
-```
-
-## Quick Start
-
-Before interacting with any dive computer features, set up the shared dive computer context. Once connected to a device (using, for example, `DeviceConfiguration.openBLEDevice(name:deviceAddress:)`), you can retrieve dive logs using the `DiveLogRetriever` class. The following snippet demonstrates a simplified SwiftUI integration:
-
-```swift
-import SwiftUI
-import CoreBluetooth
+import Clibdivecomputer
+import LibDCBridge
+import LibDCBridge.CoreBluetoothManagerProtocol
 import LibDCSwift
 
-struct ConnectedDeviceView: View {
-    let device: CBPeripheral
-    @ObservedObject var bluetoothManager: CoreBluetoothManager
-    @ObservedObject var diveViewModel: DiveDataViewModel
+/// Downloads every dive, newest first.
+func downloadDives(
+    name: String, address: String,
+    using manager: any CoreBluetoothManagerProtocol,
+    cancellation: DeviceCancellation
+) throws -> [DiveData] {
+    final class Download {
+        var dives: [DiveData] = []
+        var error: (any Error)?
+        let family: DeviceConfiguration.DeviceFamily
+        let model: UInt32
+        let context: OpaquePointer?
 
-    var body: some View {
-        VStack {
-            // UI elements showing device info and dive logs...
-            Button("Get Dive Logs") {
-                retrieveDiveLogs()
-            }
-            if bluetoothManager.isRetrievingLogs {
-                ProgressView("Downloading...")
-            }
+        init(family: DeviceConfiguration.DeviceFamily, model: UInt32, context: OpaquePointer?) {
+            self.family = family
+            self.model = model
+            self.context = context
         }
     }
-    
-    private func retrieveDiveLogs() {
-        // Ensure we have a valid device pointer
-        guard let devicePtr = bluetoothManager.openedDeviceDataPtr else {
-            print("❌ Device not connected")
-            return
-        }
-        
-        bluetoothManager.isRetrievingLogs = true
-        bluetoothManager.currentRetrievalDevice = device
-        
-        DiveLogRetriever.retrieveDiveLogs(
-            from: devicePtr,
-            device: device,
-            viewModel: diveViewModel,
-            bluetoothManager: bluetoothManager,
-            onProgress: { current, total in
-                DispatchQueue.main.async {
-                    diveViewModel.updateProgress(count: current + 1)
-                }
-            },
-            completion: { success in
-                DispatchQueue.main.async {
-                    if success {
-                        print("✅ Dive logs successfully retrieved!")
-                    } else {
-                        print("❌ Failed to retrieve dive logs.")
-                    }
-                    bluetoothManager.clearRetrievalState()
-                }
-            }
-        )
+
+    guard let (family, model) = DeviceConfiguration.fromName(name) else {
+        throw DeviceConfiguration.DeviceError.unsupported
     }
+
+    setBLEManager(manager)
+    let device = try DeviceConfiguration.openDevice(
+        name: name, deviceAddress: address,
+        family: family.asDCFamily, model: model, cancellation: cancellation
+    )
+    defer { DeviceConfiguration.closeDevice(device) }
+
+    let download = Download(family: family, model: model, context: device.pointee.context)
+    let status = withExtendedLifetime(download) {
+        dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
+            guard let data, let userdata else { return 0 }
+            let download = Unmanaged<Download>.fromOpaque(userdata).takeUnretainedValue()
+            do {
+                download.dives.append(try GenericParser.parseDiveData(
+                    family: download.family, model: download.model,
+                    diveNumber: download.dives.count + 1,
+                    diveData: data, dataSize: Int(size),
+                    fingerprint: fingerprint.map { Data(bytes: $0, count: Int(fingerprintSize)) },
+                    context: download.context
+                ))
+                return 1 // Carry on with the next dive
+            } catch {
+                download.error = error
+                return 0 // Stop
+            }
+        }, Unmanaged.passUnretained(download).toOpaque())
+    }
+
+    if let error = download.error { throw error }
+    if let error = DeviceConfiguration.DeviceError(status: status) { throw error }
+    return download.dives
 }
 ```
 
-## Device Configuration & Dive Log Retrieval
+A dive's `fingerprint` together with the computer's serial number
+(`device.pointee.devinfo.serial`) identifies it across downloads. To fetch only
+new dives, set `lookup_fingerprint` on the opened device.
 
-The framework is built around two core classes:
+Nothing is logged unless `DeviceLog.setHandler` is called.
 
-- **DeviceConfiguration:**  
-  Provides functionality to:
-  - Retrieve known BLE service UUIDs for device discovery.
-  - Connect to dive computers using stored configuration or descriptor-based identification.
-  - Create parsers for dive data based on the device family and model.
+## Development
 
-- **DiveLogRetriever:**  
-  Handles the retrieval of dive logs from a connected dive computer. It leverages:
-  - A C-compatible callback mechanism to process individual dive logs.
-  - Progress updates (which can be used to update the UI in real time).
-  - Integration with background tasks to keep the download process alive even when the app is in the background.
+```bash
+swift test
+```
 
-## Supported Devices
+Add `--sanitize=address` after changing anything in `Sources/LibDCBridge`.
 
-LibDC-Swift supports all dive computer brands with BLE connectivity as defined by [libdivecomputer](https://www.libdivecomputer.org/). Some supported families include:
+## Licence
 
-- Suunto EON Steel/Core
-- Shearwater Perdix/Tern
-- Mares Icon HD
-- Pelagic i330R/DSX
-- ...and more (see code documentation for the complete list)
-
-## Documentation
-
-For complete documentation, advanced usage examples, and further integration details, please visit our [Wiki](https://github.com/deepsealabs/libdc-swift/wiki). Topics include:
-
-- Detailed setup and configuration
-- Advanced usage scenarios and error handling
-- Logging and progress tracking mechanisms
-- Contribution guidelines
-
-## Contributing
-
-Contributions are welcome! Please see our [Contributing Guide](CONTRIBUTING.md) for more information.
-
-## License
-
-This project is licensed under the GNU Lesser General Public License v2.1 – see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-LibDC-Swift builds upon [libdivecomputer](https://www.libdivecomputer.org/), providing Swift bindings and additional functionality to power modern iOS and macOS applications.
+GNU Lesser General Public License 2.1; see [LICENSE](LICENSE). Originally
+written by Latisha and the deepsealabs contributors, on top of libdivecomputer
+by Jef Driesen.

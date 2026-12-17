@@ -4,6 +4,41 @@ All notable changes to LibDCSwift will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+Changes in this fork since upstream's 1.4.1.
+
+### Changed
+- Requires iOS 18 or macOS 15 and Swift 6.2, and builds in Swift 6 mode
+- `GenericParser.parseDiveData` takes the dive's fingerprint and requires the
+  context argument
+- `DiveEvent` is a kind with a phase and value, and covers every event type
+- Profile points carry every tank's pressure and every oxygen sensor's reading
+- `DiveData` has a fingerprint in place of a random identifier, and values the
+  computer did not report are `nil`
+- `supportedModels` is read from libdivecomputer, and equality includes the name
+- An open device keeps its own BLE manager until it is closed
+- `openDevice` throws `DeviceError`
+
+### Added
+- `DeviceConfiguration.closeDevice`
+- `DeviceCancellation`, to stop an open or download from any thread
+- `DeviceLog`, which receives diagnostics from the package and the drivers
+- Optional BLE manager methods for timeouts, purging, direct reads and access
+  codes, as Cressi, Aqualung i330R and Apeks DSX computers need
+- `Equatable`, `Hashable`, `Codable` and `Sendable` dive models
+- Halcyon Symbios, and the Cressi and Halcyon Bluetooth service identifiers
+
+### Fixed
+- Memory overrun when a notification was larger than the driver's buffer
+- The BLE stream was freed twice when a device closed
+- Profile readings were one sample late, and the last sample was lost
+- Computers were identified as another model, some with the wrong driver
+- The computer's own dive time, depths and time zone were ignored
+
+### Removed
+- Bluetooth scanning, the download manager and the SwiftUI layer
+- `createParser`, `setupContext` and `cleanupContext`
+
 ## [1.4.1] - 2025-12-08
 ### Added
 - Shearwater Avelo support (log parsing and device handling)
