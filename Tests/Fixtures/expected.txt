@@ -1,0 +1,636 @@
+suuntoEonSteel/0 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, cd2eb877b862cb4e
+suuntoEonSteel/1 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 91f807072f6310bf
+suuntoEonSteel/2 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/3 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/4 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/5 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/6 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/7 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/8 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/9 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/10 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/11 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/12 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/13 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/14 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/15 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/16 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 685edb375534e0f7
+suuntoEonSteel/17 model 2: 0 points, 0.0 m, 0.0 s, 1 gases, 1 tanks, 3e4a98fbe525f8dc
+suuntoEonSteel/18 model 0: 0 points, 0.0 m, 0.0 s, 4 gases, 4 tanks, 361fcec8e34e0db4
+suuntoEonSteel/19 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, dbd797b4f701fbf
+suuntoEonSteel/20 model 0: 0 points, 0.0 m, 0.0 s, 6 gases, 6 tanks, e99091776875e8be
+suuntoEonSteel/21 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/22 model 0: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 5232da813d837cae
+suuntoEonSteel/23 model 1: 0 points, 0.0 m, 0.0 s, 3 gases, 3 tanks, bc3dcf57da842420
+suuntoEonSteel/24 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/25 model 0: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 606c2b5e117eaf81
+suuntoEonSteel/26 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/27 model 2: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, da854404f3dd7b6f
+suuntoEonSteel/28 model 2: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 1b0ac9c2d6a2f813
+suuntoEonSteel/29 model 2: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 1b0ac9c2d6a2f813
+suuntoEonSteel/30 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 97026c4b5b3b6bc9
+suuntoEonSteel/31 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 93d3281ce0a3dbcd
+suuntoEonSteel/32 model 3: 0 points, 0.0 m, 0.0 s, 1 gases, 1 tanks, 68fb4ad063639282
+suuntoEonSteel/33 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a3bbbb15d86c88d
+suuntoEonSteel/34 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/35 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/36 model 2: 0 points, 0.0 m, 0.0 s, 1 gases, 1 tanks, ea55fdcd23a383b
+suuntoEonSteel/37 model 2: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, a16b14eaa4c022c1
+suuntoEonSteel/38 model 2: 3 points, 0.0 m, 30.0 s, 2 gases, 2 tanks, 513ae63f1c55ba87
+suuntoEonSteel/39 model 1: 2 points, 30.5 m, 20.0 s, 2 gases, 2 tanks, 5444e81f1c857e69
+suuntoEonSteel/40 model 3: 3 points, 6.0 m, 30.0 s, 2 gases, 2 tanks, 62df1d942a90c15b
+suuntoEonSteel/41 model 2: 4 points, 30.5 m, 40.0 s, 2 gases, 2 tanks, 35f71a63b262242
+suuntoEonSteel/42 model 0: 3 points, 41.1 m, 25.0 s, 0 gases, 0 tanks, 7a0cf9eb31ca4d7c
+suuntoEonSteel/43 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/44 model 3: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, bde1138c5234b17c
+suuntoEonSteel/45 model 3: 0 points, 10.0 m, 0.0 s, 2 gases, 2 tanks, b5a8682d7a3852ae
+suuntoEonSteel/46 model 0: 3 points, 6.0 m, 30.0 s, 0 gases, 0 tanks, ff9c1a94a9713348
+suuntoEonSteel/47 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a46c3f2016b3a8d6
+suuntoEonSteel/48 model 0: 7 points, 22.0 m, 70.0 s, 0 gases, 0 tanks, 8f538e04d777e2c2
+suuntoEonSteel/49 model 1: 4 points, 0.0 m, 40.0 s, 2 gases, 2 tanks, 33750b1ce8f1147d
+suuntoEonSteel/50 model 1: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, cc42383427fcf0c7
+suuntoEonSteel/51 model 3: 10 points, 328.56 m, 30.0 s, 2 gases, 2 tanks, 5616659a2f02b513
+suuntoEonSteel/52 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, c181bf45fbe111b5
+suuntoEonSteel/53 model 3: 8 points, 2.7326575901488972e+20 m, 80.0 s, 2 gases, 2 tanks, cf9dcba5dffce5c3
+suuntoEonSteel/54 model 0: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 96184c42f9e274fa
+suuntoEonSteel/55 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/56 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a8ffed08722b3bb2
+suuntoEonSteel/57 model 0: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a8ffed08722b3bb2
+suuntoEonSteel/58 model 2: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, aa6a4ae586d5e7e3
+suuntoEonSteel/59 model 0: 0 points, 0.0 m, 0.0 s, 2 gases, 2 tanks, 99cb21e694aafde1
+suuntoEonSteel/60 model 2: 3 points, 30.5 m, 30.0 s, 2 gases, 2 tanks, 65751f36c22d5dba
+suuntoEonSteel/61 model 0: 2 points, 6.0 m, 20.0 s, 2 gases, 2 tanks, 2fbb1bf647106c3c
+suuntoEonSteel/62 model 0: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/0 model 13: 0 points, 58146.0 m, 3327420.0 s, 5 gases, 0 tanks, e885fd981ce7b6d4
+shearwaterPetrel/1 model 5: 0 points, 49210.0 m, 2921040.0 s, 3 gases, 0 tanks, 602356ed864f0c70
+shearwaterPetrel/2 model 10: 0 points, 12398.0 m, 3532620.0 s, 0 gases, 0 tanks, 17d4bec971b71e16
+shearwaterPetrel/3 model 3: 0 points, 36050.0 m, 3788460.0 s, 3 gases, 0 tanks, edc173afe823306b
+shearwaterPetrel/4 model 10: 0 points, 0.0 m, 9600.0 s, 5 gases, 0 tanks, 23a71e1af479eb1b
+shearwaterPetrel/5 model 10: 0 points, 12398.0 m, 3532620.0 s, 10 gases, 0 tanks, 30f7d3ca24eb0e81
+shearwaterPetrel/6 model 13: 0 points, 29407.0 m, 1525260.0 s, 3 gases, 0 tanks, 8f34ac8bb835dfe1
+shearwaterPetrel/7 model 13: 0 points, 64372.0 m, 1081560.0 s, 5 gases, 0 tanks, 690113f66e3798e6
+shearwaterPetrel/8 model 13: 0 points, 64372.0 m, 1081560.0 s, 5 gases, 0 tanks, 690113f66e3798e6
+shearwaterPetrel/9 model 10: 0 points, 0.0 m, 9600.0 s, 5 gases, 0 tanks, a404269912f5745d
+shearwaterPetrel/10 model 10: 1 points, 48896.0 m, 8940.0 s, 5 gases, 0 tanks, 3a740fecc1a906ff
+shearwaterPetrel/11 model 12: 1 points, 32429.0 m, 2762760.0 s, 6 gases, 2 tanks, 5c6172a507e2d73e
+shearwaterPetrel/12 model 5: 1 points, 959.0 m, 322800.0 s, 10 gases, 2 tanks, 98b857c9eb2b2bfd
+shearwaterPetrel/13 model 13: 1 points, 0.0 m, 0.0 s, 10 gases, 1 tanks, 9c95f6d8619ab8df
+shearwaterPetrel/14 model 10: 1 points, 57579.0 m, 2863980.0 s, 11 gases, 0 tanks, 71044a8cb9cb1adf
+shearwaterPetrel/15 model 3: 1 points, 29217.0 m, 1442700.0 s, 9 gases, 0 tanks, 4279cc6fdfeb47eb
+shearwaterPetrel/16 model 3: 1 points, 13226.0 m, 10620.0 s, 7 gases, 1 tanks, 6524cd9743608bf6
+shearwaterPetrel/17 model 5: 1 points, 1045.0 m, 74280.0 s, 7 gases, 2 tanks, 85a12ea6ad4f41c8
+shearwaterPetrel/18 model 10: 1 points, 0.0 m, 9600.0 s, 6 gases, 2 tanks, ca8ef6e99f62fd0f
+shearwaterPetrel/19 model 3: 1 points, 200.0 m, 1980.0 s, 9 gases, 0 tanks, 724d6367e76677e6
+shearwaterPetrel/20 model 5: 1 points, 45279.0 m, 1002060.0 s, 7 gases, 1 tanks, 1c311e4d6a25425f
+shearwaterPetrel/21 model 3: 2 points, 0.0 m, 0.0 s, 5 gases, 1 tanks, d8b2be1cbc6e16e7
+shearwaterPetrel/22 model 13: 2 points, 47218.0 m, 1764420.0 s, 12 gases, 1 tanks, 7f1c7202b2bd9ef2
+shearwaterPetrel/23 model 12: 2 points, 46046.0 m, 3916080.0 s, 12 gases, 1 tanks, 4bb1ac54381f348c
+shearwaterPetrel/24 model 5: 4 points, 17408.0 m, 0.0 s, 13 gases, 0 tanks, 53eaaab33cf3bc73
+shearwaterPetrel/25 model 12: 4 points, 46046.0 m, 3916080.0 s, 13 gases, 1 tanks, 5af9ec1a1c69a12f
+shearwaterPetrel/26 model 10: 5 points, 2965.0 m, 3244800.0 s, 10 gases, 2 tanks, 145228b75373cb4b
+shearwaterPetrel/27 model 13: 6 points, 8624.0112 m, 1617840.0 s, 11 gases, 2 tanks, 17a88a299fea76c1
+shearwaterPetrel/28 model 5: 9 points, 6400.0 m, 2795520.0 s, 17 gases, 0 tanks, 7f281a5253d1b5ca
+shearwaterPetrel/29 model 3: 8 points, 12303.0 m, 1696440.0 s, 12 gases, 0 tanks, c5ee778850a07301
+shearwaterPetrel/30 model 12: 1 points, 3790.5 m, 6658624.0 s, 3 gases, 2 tanks, 6fa6e83bec0463a4
+shearwaterPetrel/31 model 10: 2 points, 3773.7 m, 13718558.0 s, 2 gases, 1 tanks, 8ae4b868931c727c
+shearwaterPetrel/32 model 10: 2 points, 3773.7 m, 13718558.0 s, 3 gases, 1 tanks, 2358f7a3cf5dbf22
+shearwaterPetrel/33 model 6: 6 points, 634.9 m, 15073642.0 s, 4 gases, 1 tanks, eb9aad074e68693d
+shearwaterPetrel/34 model 12: 2 points, 3790.5 m, 6658624.0 s, 2 gases, 0 tanks, 33216e1d89310994
+shearwaterPetrel/35 model 6: 2 points, 3315.8 m, 2752647.0 s, 4 gases, 0 tanks, 69c0f92cddf74660
+shearwaterPetrel/36 model 6: 6 points, 5224.3 m, 13362923.0 s, 8 gases, 2 tanks, e0af0e0fa86270fd
+shearwaterPetrel/37 model 5: 5 points, 3493.7 m, 12175201.0 s, 1 gases, 0 tanks, fdaa9eff4da90bc1
+shearwaterPetrel/38 model 6: 0 points, 3315.8 m, 2752647.0 s, 3 gases, 4 tanks, 62e170c236d1a6ef
+shearwaterPetrel/39 model 6: 8 points, 4469.0 m, 12866971.0 s, 6 gases, 0 tanks, 72fa52e0d91e1a4d
+shearwaterPetrel/40 model 6: 1 points, 5224.3 m, 13362923.0 s, 4 gases, 1 tanks, 592bd484feda4ee6
+shearwaterPetrel/41 model 6: 4 points, 2486.8 m, 1045280.0 s, 0 gases, 4 tanks, dbff5adf7cf4c62a
+shearwaterPetrel/42 model 9: 1 points, 79.1 m, 1668722.0 s, 0 gases, 0 tanks, af3d5b056e9b9808
+shearwaterPetrel/43 model 13: 6 points, 4057.2 m, 13791926.0 s, 8 gases, 2 tanks, f76e6dcb7ce6d3cb
+shearwaterPetrel/44 model 7: 4 points, 4723.4 m, 874665.0 s, 4 gases, 4 tanks, 3bfa083796131f54
+shearwaterPetrel/45 model 7: 4 points, 1234.9 m, 7558488.0 s, 9 gases, 4 tanks, ee3a396efc9c9ce5
+shearwaterPetrel/46 model 7: 5 points, 1234.9 m, 7558488.0 s, 10 gases, 3 tanks, 77bf0e4bb6f7b01c
+shearwaterPetrel/47 model 6: invalidParameters
+shearwaterPetrel/48 model 7: 6 points, 1234.9 m, 7558488.0 s, 3 gases, 1 tanks, da30eaa79eb3cd51
+shearwaterPetrel/49 model 8: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/50 model 3: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/51 model 5: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/52 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/53 model 3: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/54 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/55 model 6: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/56 model 5: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/57 model 13: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+shearwaterPetrel/58 model 6: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+shearwaterPetrel/59 model 6: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/0 model 18: 0 points, 650.56 m, 1920.0 s, 5 gases, 0 tanks, 3085c16bd641c3e3
+hwOstc3/1 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, 7ca7f866de84ab5b
+hwOstc3/2 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, d380cf5661bb61e3
+hwOstc3/3 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, 25a928bff1446c0e
+hwOstc3/4 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, a43dfaa42d0eed7f
+hwOstc3/5 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, 11798cfc4ea97ed4
+hwOstc3/6 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, 72e5dda43b8bc2d6
+hwOstc3/7 model 59: 0 points, 13.13 m, 3198736.0 s, 5 gases, 0 tanks, 4d42ad6c8204366e
+hwOstc3/8 model 59: 0 points, 13.13 m, 3198736.0 s, 5 gases, 0 tanks, f8b67fb65c6584de
+hwOstc3/9 model 18: 0 points, 164.17 m, 1920.0 s, 5 gases, 0 tanks, 32715ce1592261c5
+hwOstc3/10 model 27: 0 points, 0.33 m, 7601.0 s, 5 gases, 0 tanks, ef694ea6f68739b1
+hwOstc3/11 model 59: 1 points, 13.12 m, 3198947.0 s, 5 gases, 0 tanks, e3346a046a70c52d
+hwOstc3/12 model 59: 9 points, 13.12 m, 3198947.0 s, 7 gases, 0 tanks, 8b44f6214b2b4a6a
+hwOstc3/13 model 59: 3 points, 13.13 m, 3198947.0 s, 5 gases, 0 tanks, c299f9b590505933
+hwOstc3/14 model 59: 2 points, 13.12 m, 3198947.0 s, 6 gases, 0 tanks, 65a213e1f18a7a4d
+hwOstc3/15 model 59: 5 points, 13.12 m, 3198947.0 s, 6 gases, 0 tanks, 5b6a0fa72adbd27e
+hwOstc3/16 model 59: 5 points, 13.13 m, 3198947.0 s, 3 gases, 0 tanks, 3ebc98b07da60922
+hwOstc3/17 model 51: 1 points, 637.76 m, 3711782.0 s, 5 gases, 0 tanks, 5bb3822bc634116e
+hwOstc3/18 model 59: 11 points, 13.12 m, 3198947.0 s, 10 gases, 0 tanks, 4e95c08c56439c7f
+hwOstc3/19 model 59: 11 points, 13.12 m, 3198947.0 s, 10 gases, 0 tanks, 4e95c08c56439c7f
+hwOstc3/20 model 51: 2 points, 637.76 m, 3711782.0 s, 6 gases, 0 tanks, 42e2f0c8468627c
+hwOstc3/21 model 51: 3 points, 637.76 m, 3711782.0 s, 6 gases, 0 tanks, f0f03f34be317f3d
+hwOstc3/22 model 51: 3 points, 637.77 m, 3711782.0 s, 6 gases, 0 tanks, 1d113ae255b73737
+hwOstc3/23 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 4c14766391937154
+hwOstc3/24 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 879c2c69c3d305
+hwOstc3/25 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 4315ec193a1c959d
+hwOstc3/26 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 93352132e5a7c472
+hwOstc3/27 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, cf420e0eda3a3d8f
+hwOstc3/28 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, cb4845f7b0da9e77
+hwOstc3/29 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, f1bc11c45672887
+hwOstc3/30 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 4541c7f8a726789
+hwOstc3/31 model 19: 0 points, 84.48 m, 2795560.0 s, 5 gases, 0 tanks, 49d92d3dc01d3524
+hwOstc3/32 model 18: 0 points, 84.46 m, 13620.0 s, 5 gases, 0 tanks, 8a0e9b9e9bc4297f
+hwOstc3/33 model 51: 0 points, 0.0 m, 15481.0 s, 3 gases, 0 tanks, 2a162eb6da7a5a55
+hwOstc3/34 model 51: 0 points, 0.0 m, 15481.0 s, 3 gases, 0 tanks, e5b070349146fca9
+hwOstc3/35 model 51: 0 points, 0.0 m, 15481.0 s, 3 gases, 0 tanks, 70992b2332c2a77f
+hwOstc3/36 model 51: 0 points, 0.0 m, 15481.0 s, 3 gases, 0 tanks, c556ed8fd0465044
+hwOstc3/37 model 17: 0 points, 0.0 m, 0.0 s, 5 gases, 0 tanks, 4445df7a56c82df1
+hwOstc3/38 model 59: 0 points, 2.55 m, 10044.0 s, 5 gases, 0 tanks, cebe816079be8e09
+hwOstc3/39 model 18: 0 points, 0.0 m, 3886084.0 s, 3 gases, 0 tanks, c872aa9cc46d762a
+hwOstc3/40 model 27: 0 points, 438.93 m, 122987.0 s, 1 gases, 0 tanks, d0ffbb5074d2d7ea
+hwOstc3/41 model 17: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, cf775f4efd683c1c
+hwOstc3/42 model 18: 1 points, 0.0 m, 3886084.0 s, 0 gases, 0 tanks, 942317763eca31e9
+hwOstc3/43 model 17: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 48e5de7d5818096e
+hwOstc3/44 model 59: 1 points, 2.55 m, 10044.0 s, 3 gases, 0 tanks, 5bcb71b962b614ac
+hwOstc3/45 model 59: 1 points, 2.55 m, 10044.0 s, 3 gases, 0 tanks, 13089c0231cbaad0
+hwOstc3/46 model 59: 5 points, 2.55 m, 10044.0 s, 2 gases, 0 tanks, a592c19ead8edc08
+hwOstc3/47 model 59: 24 points, 13.12 m, 3198947.0 s, 14 gases, 0 tanks, a28666a4ebcd2540
+hwOstc3/48 model 18: 5 points, 0.0 m, 3886084.0 s, 4 gases, 0 tanks, 64bd2b83721be4a4
+hwOstc3/49 model 18: 3 points, 0.0 m, 3886084.0 s, 4 gases, 0 tanks, 7d808532ddf1b547
+hwOstc3/50 model 17: 4 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, e679309280a9b785
+hwOstc3/51 model 18: 18 points, 0.0 m, 3895864.0 s, 7 gases, 0 tanks, a4ee7730bf700cd2
+hwOstc3/52 model 27: 13 points, 117.68 m, 7200.0 s, 5 gases, 0 tanks, 6209bf6cb60b231c
+hwOstc3/53 model 27: 9 points, 117.68 m, 7200.0 s, 5 gases, 0 tanks, 59e18187d9e9d4d5
+hwOstc3/54 model 27: 6 points, 117.68 m, 7200.0 s, 6 gases, 0 tanks, 7da692d10cf1338d
+hwOstc3/55 model 59: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/56 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/57 model 26: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/58 model 18: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/59 model 59: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/60 model 27: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/61 model 18: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/62 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/63 model 59: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/64 model 51: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/65 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/66 model 17: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/67 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/68 model 18: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/69 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/70 model 27: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/71 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/72 model 17: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/73 model 18: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/74 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/75 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/76 model 51: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/77 model 51: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/78 model 26: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/79 model 18: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/80 model 51: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/81 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/82 model 51: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/83 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/84 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/85 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/86 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/87 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/88 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/89 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -3))
+hwOstc3/90 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -3))
+hwOstc3/91 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/92 model 59: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/93 model 18: sampleProcessingFailed(__C.dc_status_t(rawValue: -3))
+hwOstc3/94 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/95 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/96 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/97 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/98 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+hwOstc3/99 model 26: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/0 model 49: 1 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, daef48378e73e4b7
+uwatecSmart/1 model 66: 1 points, 0.0 m, 1200.0 s, 0 gases, 0 tanks, 84457b49059566a3
+uwatecSmart/2 model 50: 1 points, 0.93 m, 17280.0 s, 0 gases, 0 tanks, 5af9576409075a2b
+uwatecSmart/3 model 40: 1 points, 450.56 m, 936960.0 s, 0 gases, 0 tanks, 7db0c07a462f01
+uwatecSmart/4 model 23: 1 points, 437.76 m, 15360.0 s, 0 gases, 0 tanks, 82d92000860cf21e
+uwatecSmart/5 model 80: 1 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 642ac545639654d3
+uwatecSmart/6 model 81: 1 points, 7.68 m, 1708800.0 s, 0 gases, 0 tanks, 56460017cbcaa52d
+uwatecSmart/7 model 37: 2 points, 0.59 m, 0.0 s, 0 gases, 0 tanks, cfa9b762593878ab
+uwatecSmart/8 model 37: 1 points, 0.59 m, 0.0 s, 0 gases, 0 tanks, 3fa18d363208cd8a
+uwatecSmart/9 model 49: 4 points, 0.02926829268292683 m, 0.0 s, 0 gases, 0 tanks, 97006908b13a58cd
+uwatecSmart/10 model 40: 2 points, 0.0 m, 936960.0 s, 0 gases, 0 tanks, beaa7e88208c9c0b
+uwatecSmart/11 model 49: 2 points, 0.0 m, 890880.0 s, 0 gases, 0 tanks, 7bf14a857c7cf4a0
+uwatecSmart/12 model 50: 1 points, 512.0 m, 0.0 s, 0 gases, 0 tanks, 311179b8f146d729
+uwatecSmart/13 model 52: invalidParameters
+uwatecSmart/14 model 52: invalidParameters
+uwatecSmart/15 model 52: invalidParameters
+uwatecSmart/16 model 40: invalidParameters
+uwatecSmart/17 model 23: 6 points, 476.2731707317073 m, 998400.0 s, 0 gases, 0 tanks, 328cd0e7f83a855b
+uwatecSmart/18 model 81: 25 points, 1.2292682926829268 m, 122880.0 s, 0 gases, 0 tanks, 42a00e98666b15fc
+uwatecSmart/19 model 81: 23 points, 62.74 m, 3817740.0 s, 0 gases, 0 tanks, 6e95fb99b3db0f75
+uwatecSmart/20 model 49: 63 points, 2.56 m, 0.0 s, 0 gases, 1 tanks, c4832e19fec73f5d
+uwatecSmart/21 model 40: 33 points, 8.61 m, 936960.0 s, 1 gases, 1 tanks, 34c348e11c2b4cba
+uwatecSmart/22 model 37: invalidParameters
+uwatecSmart/23 model 81: 30 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 768b99f74f3b22b4
+uwatecSmart/24 model 49: 61 points, 2.56 m, 0.0 s, 0 gases, 0 tanks, 11af08ff0894558f
+uwatecSmart/25 model 40: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/26 model 40: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/27 model 66: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/28 model 50: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/29 model 49: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/30 model 80: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/31 model 81: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+uwatecSmart/32 model 23: invalidParameters
+oceanicAtom2/0 model 18249: 0 points, 0.1524 m, 0.0 s, 3 gases, 0 tanks, de91f96627300184
+oceanicAtom2/1 model 18005: 0 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 3e9a7c9bbd304bc
+oceanicAtom2/2 model 18006: 0 points, 4.74345 m, 0.0 s, 3 gases, 0 tanks, 4197343bd77047e2
+oceanicAtom2/3 model 18002: 0 points, 10.572750000000001 m, 0.0 s, 3 gases, 0 tanks, 3a4bce4e7ac32e4c
+oceanicAtom2/4 model 18006: 1 points, 0.8572500000000001 m, 2.0 s, 3 gases, 0 tanks, a059d1f9a19840e
+oceanicAtom2/5 model 18249: 1 points, 0.0 m, 15.0 s, 3 gases, 0 tanks, 5380fc633f68e71c
+oceanicAtom2/6 model 18249: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, a34023d70f907fa0
+oceanicAtom2/7 model 18002: 1 points, 3.6195000000000004 m, 2.0 s, 3 gases, 0 tanks, 937f6b9083bc2429
+oceanicAtom2/8 model 18005: 1 points, 0.0 m, 15.0 s, 1 gases, 0 tanks, db2c690fc47cf738
+oceanicAtom2/9 model 17746: 0 points, 0.0 m, 0.0 s, 4 gases, 0 tanks, e7101a92ae3c3c92
+oceanicAtom2/10 model 18002: 1470 points, 4.8006 m, 2940.0 s, 3 gases, 0 tanks, 652ca553404923ae
+oceanicAtom2/11 model 18002: 0 points, 4.8006 m, 0.0 s, 3 gases, 0 tanks, 241be67c49c7487f
+oceanicAtom2/12 model 18002: 2 points, 13.335 m, 4.0 s, 3 gases, 0 tanks, 7ca32a7df3e99d79
+oceanicAtom2/13 model 17993: 0 points, 28.098750000000003 m, 0.0 s, 3 gases, 0 tanks, 8822262f1d165133
+oceanicAtom2/14 model 18003: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 8190b279cec512d8
+oceanicAtom2/15 model 17992: 0 points, 2.5527 m, 0.0 s, 3 gases, 0 tanks, 20205975cece4d81
+oceanicAtom2/16 model 18004: 0 points, 14.630400000000002 m, 0.0 s, 3 gases, 0 tanks, d36a27499245f4b4
+oceanicAtom2/17 model 18251: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 9e8b36d3a555c078
+oceanicAtom2/18 model 18003: 1 points, 0.0 m, 2.0 s, 3 gases, 0 tanks, 4b711df3458478e9
+oceanicAtom2/19 model 17993: 1 points, 68.98005 m, 2.0 s, 3 gases, 0 tanks, 678984d936544eb4
+oceanicAtom2/20 model 17746: 0 points, 0.0 m, 0.0 s, 4 gases, 0 tanks, d097e521448c4b58
+oceanicAtom2/21 model 18243: 0 points, 24.86025 m, 0.0 s, 3 gases, 0 tanks, afc0327012ee7c59
+oceanicAtom2/22 model 18004: 1 points, 48.768 m, 15.0 s, 3 gases, 0 tanks, 8b81a1ef0b07b29c
+oceanicAtom2/23 model 17746: 1 points, 0.0 m, 2.0 s, 4 gases, 0 tanks, 3018f85d95dae188
+oceanicAtom2/24 model 17992: 2 points, 1.6954500000000001 m, 4.0 s, 3 gases, 0 tanks, cdd3d5bea41ad03a
+oceanicAtom2/25 model 18001: 0 points, 76.6953 m, 0.0 s, 4 gases, 0 tanks, 71aa38f32e90556
+oceanicAtom2/26 model 18243: 1 points, 24.86025 m, 1111.0 s, 3 gases, 0 tanks, e71846798eb51cde
+oceanicAtom2/27 model 18251: 1 points, 35.8521 m, 2.0 s, 3 gases, 0 tanks, 5c87891f02d7fa42
+oceanicAtom2/28 model 17991: 0 points, 39.0144 m, 0.0 s, 1 gases, 0 tanks, 988bd26f3a73e25e
+oceanicAtom2/29 model 18242: 0 points, 43.262550000000005 m, 0.0 s, 3 gases, 0 tanks, d73fb8796c92a370
+oceanicAtom2/30 model 18251: 1 points, 72.52335000000001 m, 15.0 s, 3 gases, 0 tanks, ec2d7d19869d1771
+oceanicAtom2/31 model 18243: 1 points, 4.019550000000001 m, 25240.0 s, 3 gases, 0 tanks, dfd9382e00522ea0
+oceanicAtom2/32 model 17754: 0 points, 2.57175 m, 0.0 s, 4 gases, 0 tanks, 68e3e80ad8bd20cc
+oceanicAtom2/33 model 18243: 1 points, 2.7622500000000003 m, 36720.0 s, 3 gases, 0 tanks, b1c9dc3a76c51941
+oceanicAtom2/34 model 18243: 1508 points, 0.0 m, 3016.0 s, 3 gases, 0 tanks, da770120fc39f61e
+oceanicAtom2/35 model 18001: 1 points, 30.8991 m, 60.0 s, 4 gases, 0 tanks, 5514ef22f9403270
+oceanicAtom2/36 model 17991: 0 points, 0.0 m, 0.0 s, 2 gases, 0 tanks, 92dfde88ef1c1bf
+oceanicAtom2/37 model 17754: 0 points, 0.0 m, 0.0 s, 2 gases, 0 tanks, 57217d01f8c2f745
+oceanicAtom2/38 model 18242: 1 points, 0.0 m, 2.0 s, 2 gases, 0 tanks, 42a13bc7354e09bf
+oceanicAtom2/39 model 18004: 2 points, 48.768 m, 4.0 s, 3 gases, 0 tanks, 6d7a0e73366741e1
+oceanicAtom2/40 model 17991: 1 points, 9.27735 m, 2.0 s, 1 gases, 0 tanks, 818f55d6da38b673
+oceanicAtom2/41 model 17754: 1 points, 23.3553 m, 30.0 s, 4 gases, 0 tanks, 2dceeb5968693fc0
+oceanicAtom2/42 model 17754: 1 points, 11.144250000000001 m, 2.0 s, 2 gases, 0 tanks, 4b4748d70ba3d248
+oceanicAtom2/43 model 17754: 2 points, 67.6656 m, 60.0 s, 4 gases, 0 tanks, d7e20d82ffe7b22
+oceanicAtom2/44 model 17991: 3 points, 25.81275 m, 6.0 s, 1 gases, 0 tanks, e33c9587c6aa9a7b
+oceanicAtom2/45 model 18242: 29 points, 0.0 m, 58.0 s, 2 gases, 0 tanks, 1f589ecacd773ee
+oceanicAtom2/46 model 18242: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+oceanicAtom2/47 model 18249: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+oceanicAtom2/48 model 18243: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+pelagicI330R/0 model 18244: 1 points, 1989.7344 m, 1.0 s, 0 gases, 0 tanks, c40811cee914afb9
+pelagicI330R/1 model 18253: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 2855f484c4716520
+pelagicI330R/2 model 18253: 1 points, 0.0 m, 1.0 s, 0 gases, 0 tanks, feccbb5a87a661a8
+pelagicI330R/3 model 18244: 0 points, 241.88928 m, 0.0 s, 3 gases, 0 tanks, a34813182026f916
+pelagicI330R/4 model 18253: 2 points, 0.36576000000000003 m, 2.0 s, 0 gases, 0 tanks, 414d5c19f5bab203
+pelagicI330R/5 model 18244: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 7b0369002c0b72ae
+pelagicI330R/6 model 18244: 3 points, 1989.7344 m, 3.0 s, 0 gases, 0 tanks, 5fe87c7d22dee9c3
+pelagicI330R/7 model 18244: 0 points, 1911.7056 m, 0.0 s, 3 gases, 0 tanks, d0ffe6b72b586570
+pelagicI330R/8 model 18253: 1 points, 0.0 m, 184.0 s, 3 gases, 0 tanks, 980e203f204431a7
+pelagicI330R/9 model 18244: 1 points, 241.88928 m, 0.0 s, 3 gases, 0 tanks, 9dbfba51fa1ff06c
+pelagicI330R/10 model 18244: 8 points, 241.88928 m, 1472.0 s, 3 gases, 0 tanks, 65eef6a16efc139a
+pelagicI330R/11 model 18244: 0 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, b96692a5cdde4051
+pelagicI330R/12 model 18244: 0 points, 0.6400800000000001 m, 0.0 s, 3 gases, 0 tanks, 9989ba9c686d4355
+pelagicI330R/13 model 18244: 3 points, 0.0 m, 48.0 s, 3 gases, 0 tanks, f617e14feb7220b9
+pelagicI330R/14 model 18253: 3 points, 1443.5328000000002 m, 0.0 s, 3 gases, 0 tanks, 7ea82d21f431849f
+pelagicI330R/15 model 18244: 5 points, 0.0 m, 840.0 s, 3 gases, 0 tanks, 9564ada0765ee7a6
+pelagicI330R/16 model 18244: 7 points, 0.0 m, 798.0 s, 3 gases, 0 tanks, 23d16967b5f3dbbc
+pelagicI330R/17 model 18244: 9 points, 1872.6912000000002 m, 0.0 s, 3 gases, 0 tanks, bb04ff00e84f75ee
+pelagicI330R/18 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 1285d693c35ede82
+pelagicI330R/19 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, f6737d2f9aec432d
+pelagicI330R/20 model 18241: 1 points, 6.46176 m, 215.0 s, 0 gases, 0 tanks, 567d36caac421001
+pelagicI330R/21 model 18241: 1 points, 0.0 m, 127.0 s, 6 gases, 0 tanks, d18fb0df7b812b4f
+pelagicI330R/22 model 18241: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 38e03029710ad2df
+pelagicI330R/23 model 18241: 0 points, 0.0 m, 0.0 s, 6 gases, 0 tanks, 9410645936ef0685
+pelagicI330R/24 model 18241: 1 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, f729a49cd70c96b9
+pelagicI330R/25 model 18241: 2 points, 0.0 m, 344.0 s, 6 gases, 0 tanks, c75b07192720bb0a
+pelagicI330R/26 model 18241: 9 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 86411003379d0032
+pelagicI330R/27 model 18244: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+pelagicI330R/28 model 18241: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/0 model 24: 1 points, 0.0 m, 4294967117.0 s, 2 gases, 0 tanks, 282ba399b2999a0
+maresIconHD/1 model 24: 1 points, 0.0 m, 4294967117.0 s, 1 gases, 0 tanks, 835e70e376b1b51e
+maresIconHD/2 model 41: 2 points, 25.8 m, 4294967118.0 s, 0 gases, 0 tanks, aaade89b5722f3ba
+maresIconHD/3 model 41: 2 points, 25.8 m, 4294967118.0 s, 1 gases, 0 tanks, 56f7cb6650933602
+maresIconHD/4 model 24: 1 points, 0.0 m, 4294967117.0 s, 3 gases, 0 tanks, 14bda72619b6fd8e
+maresIconHD/5 model 41: 4 points, 25.8 m, 4294967118.0 s, 0 gases, 0 tanks, 1718f43e960f01b2
+maresIconHD/6 model 16: 0 points, 0.0 m, 4294967116.0 s, 0 gases, 0 tanks, f205acfb41236c9e
+maresIconHD/7 model 35: 0 points, 26.9 m, 4294967116.0 s, 3 gases, 2 tanks, 20a8cd4cec89f5e2
+maresIconHD/8 model 36: 4 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a7189fd71ef3be3e
+maresIconHD/9 model 35: 0 points, 26.9 m, 4294967116.0 s, 2 gases, 3 tanks, ed1d36746e3d21a7
+maresIconHD/10 model 36: 0 points, 0.0 m, 4294967116.0 s, 1 gases, 3 tanks, aef8438f06f9ad75
+maresIconHD/11 model 28: 0 points, 0.0 m, 136780.0 s, 2 gases, 1 tanks, 6c1f32658eb5d080
+maresIconHD/12 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, e2c0a48032863618
+maresIconHD/13 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, 92b46d15214c918
+maresIconHD/14 model 28: 0 points, 3046.1 m, 4294967116.0 s, 1 gases, 0 tanks, f31b0703d2cbb94a
+maresIconHD/15 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, b3bd718f241e44a5
+maresIconHD/16 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, 33624b73bec1b990
+maresIconHD/17 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, 28c9afc749f6f876
+maresIconHD/18 model 28: 0 points, 1542.0 m, 195660.0 s, 0 gases, 2 tanks, ea77a4f5fad58ed4
+maresIconHD/19 model 28: 0 points, 1542.0 m, 195660.0 s, 0 gases, 2 tanks, 1b0adec0b539acb0
+maresIconHD/20 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, 94075f5236fae05d
+maresIconHD/21 model 28: 0 points, 3046.1 m, 4294967116.0 s, 0 gases, 5 tanks, 3001243d5e2c21a9
+maresIconHD/22 model 49: 0 points, 3934.7 m, 550.0 s, 0 gases, 2 tanks, e484c7c46a0d5271
+maresIconHD/23 model 47: 0 points, 3660.8 m, 885.0 s, 1 gases, 5 tanks, d5ecb8f297993662
+maresIconHD/24 model 53: 0 points, 0.0 m, 4294967116.0 s, 3 gases, 5 tanks, 5e95eecaa043fd22
+maresIconHD/25 model 50: 0 points, 5.0 m, 735.0 s, 0 gases, 0 tanks, def44cb6da911e19
+maresIconHD/26 model 45: 0 points, 51.2 m, 4294967116.0 s, 0 gases, 0 tanks, 99c2d5f3f6377a6b
+maresIconHD/27 model 65552: 5 points, 0.0 m, 1.0 s, 0 gases, 0 tanks, 2bfde55714f0dbe9
+maresIconHD/28 model 65552: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, ba0597fa5f125285
+maresIconHD/29 model 35: 5 points, 18.3 m, 4294967121.0 s, 3 gases, 0 tanks, c2156b07d054b6a
+maresIconHD/30 model 35: 5 points, 18.3 m, 4294967121.0 s, 0 gases, 3 tanks, 2089d23adb1bc70e
+maresIconHD/31 model 35: 5 points, 18.3 m, 4294967121.0 s, 3 gases, 0 tanks, d96f7decf8cf5d1
+maresIconHD/32 model 24: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/33 model 49: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/34 model 65552: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/35 model 65552: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/36 model 50: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/37 model 47: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/38 model 47: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/39 model 41: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/40 model 47: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/41 model 49: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/42 model 36: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/43 model 28: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/44 model 50: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/45 model 50: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/46 model 50: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/47 model 45: invalidParameters
+maresIconHD/48 model 47: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+maresIconHD/49 model 35: invalidParameters
+deepsixExcursion/0 model 0: invalidParameters
+deepsixExcursion/1 model 0: 0 points, -559.6688535330618 m, 941424640.0 s, 0 gases, 0 tanks, 75a865ca01fca9fe
+deepsixExcursion/2 model 0: 11 points, 286.2649324692938 m, 285278208.0 s, 0 gases, 0 tanks, f5a828a1ba014281
+deepsixExcursion/3 model 0: 14 points, 283.97057099009345 m, 285278208.0 s, 0 gases, 0 tanks, 3c310e7136f0432c
+deepsixExcursion/4 model 0: 11 points, 283.97057099009345 m, 285278208.0 s, 0 gases, 0 tanks, 33d6edc5e3ab3308
+deepsixExcursion/5 model 0: 14 points, 283.97057099009345 m, 285278208.0 s, 0 gases, 0 tanks, d1fd01ed8b44d11d
+deepsixExcursion/6 model 0: 7 points, 283.90938801731477 m, 285278208.0 s, 1 gases, 0 tanks, 986f4b2f095af361
+deepsixExcursion/7 model 0: 15 points, 283.97057099009345 m, 285278208.0 s, 0 gases, 0 tanks, 48b21b6f35790271
+deepsixExcursion/8 model 0: 15 points, 283.97057099009345 m, 285278208.0 s, 0 gases, 0 tanks, 9c07bd059a7cb736
+deepsixExcursion/9 model 0: 22 points, -309.1881529370376 m, 285278208.0 s, 0 gases, 0 tanks, eeac60998dcb619e
+deepsixExcursion/10 model 0: 2 points, -183.5897069845462 m, 285278208.0 s, 0 gases, 0 tanks, 1b831d81f1e22e03
+deepsixExcursion/11 model 0: 11 points, 283.97057099009345 m, 285278208.0 s, 2 gases, 0 tanks, eb61f2c074b5d03
+deepsixExcursion/12 model 0: 20 points, 125.09716783704557 m, 285278208.0 s, 0 gases, 0 tanks, 3cd1f424181a3b96
+deepsixExcursion/13 model 0: 9 points, 283.97057099009345 m, 285278208.0 s, 5 gases, 0 tanks, fda788bd00f3c695
+deepsixExcursion/14 model 0: 13 points, 270.918203463976 m, 285278208.0 s, 0 gases, 0 tanks, 2620fab5b62c8b8d
+deepsixExcursion/15 model 0: 9 points, 270.918203463976 m, 285278208.0 s, 0 gases, 0 tanks, 5a9cb1dc5c02c400
+deepsixExcursion/16 model 0: 11 points, -199.53645138443434 m, 65536.0 s, 0 gases, 0 tanks, e674953791fb93df
+deepsixExcursion/17 model 0: 8 points, 283.97057099009345 m, 285278208.0 s, 4 gases, 0 tanks, a185ba1e01ed8111
+deepsixExcursion/18 model 0: 8 points, -199.53645138443434 m, 65536.0 s, 0 gases, 0 tanks, eedb7c0fbd809237
+deepsixExcursion/19 model 0: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/20 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/21 model 0: invalidParameters
+deepsixExcursion/22 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/23 model 0: invalidParameters
+deepsixExcursion/24 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/25 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/26 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/27 model 0: invalidParameters
+deepsixExcursion/28 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/29 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/30 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/31 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/32 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/33 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/34 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/35 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/36 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/37 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/38 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/39 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/40 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/41 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/42 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/43 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/44 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/45 model 0: invalidParameters
+deepsixExcursion/46 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/47 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepsixExcursion/48 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+deepbluCosmiq/0 model 0: 1 points, -45.842461555144325 m, 128.0 s, 0 gases, 0 tanks, a5a54c92a130dd6d
+deepbluCosmiq/1 model 0: 1 points, -45.842461555144325 m, 128.0 s, 0 gases, 0 tanks, 4124285ad5240f10
+deepbluCosmiq/2 model 0: 38 points, -45.842461555144325 m, 7680.0 s, 0 gases, 0 tanks, ef76c02d30d1587
+deepbluCosmiq/3 model 0: 71 points, -45.842461555144325 m, 7680.0 s, 1 gases, 0 tanks, 32293fbb67f983c
+deepbluCosmiq/4 model 0: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/0 model 0: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/1 model 0: 0 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 6aaf05e8bf4db599
+oceansS1/2 model 0: 2 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 830e0045af4377cc
+oceansS1/3 model 0: 6 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, a2896a99ebaeb3ad
+oceansS1/4 model 0: 19 points, 20.0 m, 600.0 s, 1 gases, 0 tanks, 672e15aacf204593
+oceansS1/5 model 0: 16 points, 20.0 m, 600.0 s, 0 gases, 0 tanks, 92f6074a11c80ca4
+oceansS1/6 model 0: 15 points, 20.0 m, 600.0 s, 1 gases, 0 tanks, c68195e83df832d
+oceansS1/7 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/8 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/9 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/10 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/11 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/12 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+oceansS1/13 model 0: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+mcleanExtreme/0 model 0: 0 points, 2.243375668551442 m, 130023541.0 s, 0 gases, 0 tanks, c079ba83130fc47b
+mcleanExtreme/1 model 0: 0 points, 109.63988721938685 m, 2854018560.0 s, 0 gases, 0 tanks, d4dd9cf02579d72d
+mcleanExtreme/2 model 0: 0 points, 25.074821677127257 m, 1507895924.0 s, 0 gases, 0 tanks, c47103a37ee1f4fb
+mcleanExtreme/3 model 0: 0 points, 25.074821677127257 m, 1507895924.0 s, 0 gases, 0 tanks, 4392a87d6144b348
+mcleanExtreme/4 model 0: 1 points, 2.2535728306812217 m, 2952790016.0 s, 1 gases, 0 tanks, c5da3ea04326a0ce
+mcleanExtreme/5 model 0: 2 points, 4326.400000000001 m, 20.0 s, 0 gases, 0 tanks, f4e930921a2bc018
+mcleanExtreme/6 model 0: 3 points, 174.90172484997427 m, 1351072944.0 s, 2 gases, 0 tanks, cfe567d1bd13aeed
+mcleanExtreme/7 model 0: 4 points, 174.90172484997427 m, 1351072944.0 s, 2 gases, 0 tanks, 1f819afad25d3381
+mcleanExtreme/8 model 0: 4 points, 174.90172484997427 m, 1351072944.0 s, 2 gases, 0 tanks, 18b1a8e2d8c7a060
+mcleanExtreme/9 model 0: 76 points, 0.0 m, 11707160.0 s, 5 gases, 0 tanks, e4f38e7242daf2d4
+mcleanExtreme/10 model 0: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+mcleanExtreme/11 model 0: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/0 model 10: 2 points, 0.0 m, 82544.0 s, 1 gases, 0 tanks, 8e4d83a96bba2184
+divesoftFreedom/1 model 19: 0 points, 0.32 m, 654311424.0 s, 0 gases, 0 tanks, b378c104e5c8e7ed
+divesoftFreedom/2 model 10: 1 points, 30.0 m, 1800.0 s, 2 gases, 1 tanks, d6c13270d6aa29ca
+divesoftFreedom/3 model 10: invalidParameters
+divesoftFreedom/4 model 10: 0 points, 1.84 m, 1800.0 s, 0 gases, 0 tanks, 9939e3032105b593
+divesoftFreedom/5 model 10: 0 points, 30.0 m, 1800.0 s, 0 gases, 0 tanks, 605787779a9dfe42
+divesoftFreedom/6 model 19: 2 points, 211.44 m, 55808.0 s, 0 gases, 0 tanks, f56534dfaa0318f1
+divesoftFreedom/7 model 10: 1 points, 0.0 m, 1800.0 s, 0 gases, 0 tanks, d2a56b1a5cdd775
+divesoftFreedom/8 model 10: invalidParameters
+divesoftFreedom/9 model 10: 1 points, 30.0 m, 1800.0 s, 0 gases, 0 tanks, ff07a5fef342610d
+divesoftFreedom/10 model 19: 1 points, 25.69 m, 67336.0 s, 0 gases, 0 tanks, 73ec7e3ccee40530
+divesoftFreedom/11 model 19: 2 points, 30.0 m, 1800.0 s, 2 gases, 1 tanks, 81d79de91b01ac08
+divesoftFreedom/12 model 10: invalidParameters
+divesoftFreedom/13 model 10: 2 points, 0.0 m, 1800.0 s, 0 gases, 0 tanks, eca745f142316d6e
+divesoftFreedom/14 model 10: 1 points, 384.0 m, 1800.0 s, 1 gases, 1 tanks, 35d08a8ce1976f9e
+divesoftFreedom/15 model 10: 2 points, 30.0 m, 1800.0 s, 0 gases, 0 tanks, d83a3200fea45aa1
+divesoftFreedom/16 model 19: 2 points, 0.0 m, 2561.0 s, 0 gases, 0 tanks, 4017f0ffdc0e2883
+divesoftFreedom/17 model 19: 1 points, 0.0 m, 117975481.0 s, 1 gases, 0 tanks, 7ef1cd05819d801e
+divesoftFreedom/18 model 19: 2 points, 175.36 m, 53349.0 s, 0 gases, 0 tanks, 5f023965de810b57
+divesoftFreedom/19 model 19: 2 points, 0.0 m, 67108864.0 s, 0 gases, 0 tanks, 1c4ef72a989dd6d
+divesoftFreedom/20 model 19: 1 points, 30.0 m, 1800.0 s, 2 gases, 2 tanks, be9cdcc03e752542
+divesoftFreedom/21 model 19: 1 points, 30.0 m, 1800.0 s, 1 gases, 1 tanks, 631674dcf081de0b
+divesoftFreedom/22 model 19: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 38c3ac6884d7671b
+divesoftFreedom/23 model 19: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 28d6a03cc7e55caf
+divesoftFreedom/24 model 19: 1 points, 30.0 m, 1800.0 s, 3 gases, 3 tanks, e85e3e318f6de7a9
+divesoftFreedom/25 model 10: 3 points, 30.0 m, 1800.0 s, 4 gases, 3 tanks, 7a42d95c05dd84de
+divesoftFreedom/26 model 19: invalidParameters
+divesoftFreedom/27 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 6dc489f2412b0e96
+divesoftFreedom/28 model 19: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, ac5db72c1e4d6acb
+divesoftFreedom/29 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 1 tanks, efcd60d4b689acb4
+divesoftFreedom/30 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 4da4a0976a03be51
+divesoftFreedom/31 model 10: 2 points, 30.0 m, 1800.0 s, 4 gases, 2 tanks, 4da4a0976a03be51
+divesoftFreedom/32 model 19: 2 points, 30.0 m, 1800.0 s, 3 gases, 0 tanks, fab740913b6cd71f
+divesoftFreedom/33 model 19: 5 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, dad2334518646ab5
+divesoftFreedom/34 model 19: 4 points, 30.0 m, 1800.0 s, 10 gases, 4 tanks, 3d1ad647136bf4ff
+divesoftFreedom/35 model 19: 4 points, 30.0 m, 1800.0 s, 12 gases, 4 tanks, f01926b3fdde3f52
+divesoftFreedom/36 model 19: 5 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, b9c256c68973fb67
+divesoftFreedom/37 model 10: 4 points, 30.0 m, 1800.0 s, 6 gases, 2 tanks, 977f2d2a8032b37
+divesoftFreedom/38 model 10: 5 points, 0.02 m, 0.0 s, 10 gases, 1 tanks, 7266d8ad10aff22d
+divesoftFreedom/39 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, d499995e38a25a42
+divesoftFreedom/40 model 10: 13 points, 30.0 m, 1800.0 s, 5 gases, 2 tanks, c0ef9c9f35afdd1d
+divesoftFreedom/41 model 10: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/42 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/43 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/44 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/45 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/46 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/47 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/48 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/49 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+divesoftFreedom/50 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+divesoftFreedom/51 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/52 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/53 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+divesoftFreedom/54 model 19: invalidParameters
+divesoftFreedom/55 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/56 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/57 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/58 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/59 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/60 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/61 model 10: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/62 model 19: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+divesoftFreedom/63 model 19: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+divesoftFreedom/64 model 10: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+cressiGoa/0 model 9: 16 points, 18.0 m, 600.0 s, 0 gases, 0 tanks, 328fe21b8d3cc0d9
+cressiGoa/1 model 4: 14 points, 18.0 m, 600.0 s, 0 gases, 0 tanks, 66f5da887fec9408
+cressiGoa/2 model 5: 14 points, 18.0 m, 600.0 s, 0 gases, 0 tanks, cf6bcca1f86f5b7f
+cressiGoa/3 model 4: 14 points, 18.0 m, 600.0 s, 0 gases, 0 tanks, bb46f1dbf68df21a
+cressiGoa/4 model 3: 14 points, 18.0 m, 600.0 s, 0 gases, 0 tanks, b65bf7d217711d47
+cressiGoa/5 model 1: 14 points, 18.0 m, 600.0 s, 3 gases, 0 tanks, 30b1b733f983ca51
+cressiGoa/6 model 10: 13 points, 18.0 m, 600.0 s, 3 gases, 0 tanks, a1a4efd32278365e
+cressiGoa/7 model 5: 14 points, 18.0 m, 600.0 s, 2 gases, 0 tanks, 8b3a1333bf32050a
+cressiGoa/8 model 5: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/9 model 2: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/10 model 3: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/11 model 3: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/12 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/13 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/14 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/15 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/16 model 9: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/17 model 10: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/18 model 1: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/19 model 1: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/20 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/21 model 9: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+cressiGoa/22 model 10: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+diveSystem/0 model 99: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, c75ff6ffc96e2674
+diveSystem/1 model 134: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 7aaf2fe8343267cc
+diveSystem/2 model 99: 1 points, 0.0 m, 1510998016.0 s, 1 gases, 0 tanks, 5cd090612b419ee
+diveSystem/3 model 99: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, c9425b7656533f9e
+diveSystem/4 model 130: 1 points, 0.0 m, 244.0 s, 1 gases, 0 tanks, 955a5316e64ce072
+diveSystem/5 model 129: 1 points, 4403.2 m, 1811964928.0 s, 1 gases, 0 tanks, 308b771c6f24d8b9
+diveSystem/6 model 146: 1 points, 5964.8 m, 0.0 s, 1 gases, 0 tanks, 58907bee7335b934
+diveSystem/7 model 96: 1 points, 6528.0 m, 364040617.0 s, 1 gases, 0 tanks, e6e06ff98d5a3a07
+diveSystem/8 model 260: 1 points, 0.0 m, 1408.0 s, 1 gases, 0 tanks, 8ba9b4741f3c6828
+diveSystem/9 model 146: 1 points, 12.1 m, 645988352.0 s, 1 gases, 0 tanks, cef664dc04b28c36
+diveSystem/10 model 256: 1 points, 972.8 m, 650206.0 s, 1 gases, 0 tanks, 68dc3b63c5ac4905
+diveSystem/11 model 145: 1 points, 6519.9 m, 532807786.0 s, 1 gases, 0 tanks, fca00841954963cf
+diveSystem/12 model 260: 1 points, 5972.0 m, 33024.0 s, 1 gases, 0 tanks, ca10008e78157a80
+diveSystem/13 model 100: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, e30873984540fb7e
+diveSystem/14 model 144: 1 points, 21.3 m, 10196736.0 s, 1 gases, 1 tanks, a9209ddada0dcbef
+diveSystem/15 model 144: 2 points, 6502.4 m, 3103793174.0 s, 2 gases, 0 tanks, 1b40695a7e476df5
+diveSystem/16 model 144: 2 points, 6502.4 m, 3103793174.0 s, 2 gases, 0 tanks, fdbf47892d296230
+diveSystem/17 model 144: 2 points, 0.0 m, 393216.0 s, 1 gases, 0 tanks, de6f909855d13e61
+diveSystem/18 model 144: 2 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 3003064fc4cc131b
+diveSystem/19 model 131: 2 points, 2256.0 m, 4000350830.0 s, 2 gases, 0 tanks, 7ee029f59001a0ae
+diveSystem/20 model 99: 2 points, 6322.5 m, 6946950.0 s, 2 gases, 1 tanks, ece87a79a3fddafe
+diveSystem/21 model 258: 2 points, 0.0 m, 3641743355.0 s, 2 gases, 2 tanks, 16c49b1a5043b98b
+diveSystem/22 model 144: 3 points, 2.3 m, 218103808.0 s, 3 gases, 0 tanks, b9c160ba347144f3
+diveSystem/23 model 133: 3 points, 6297.6 m, 3825228315.0 s, 2 gases, 0 tanks, e41db5959a39d3c3
+diveSystem/24 model 144: 1 points, 0.0 m, 2560.0 s, 1 gases, 0 tanks, fe67508844edd95
+diveSystem/25 model 260: 3 points, 1730.3 m, 16449536.0 s, 2 gases, 3 tanks, ff7f15aff3cda54e
+diveSystem/26 model 260: 3 points, 1730.3 m, 16449536.0 s, 3 gases, 1 tanks, a3c0631f0148ebca
+diveSystem/27 model 97: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+diveSystem/28 model 97: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+diveSystem/29 model 100: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+diveSystem/30 model 101: sampleProcessingFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/0 model 1: 0 points, 0.0 m, 0.0 s, 0 gases, 0 tanks, 87c5f0ee0eeed1c1
+halcyonSymbios/1 model 7: 1 points, 0.0 m, 0.0 s, 2 gases, 0 tanks, c55ec70453a6fab2
+halcyonSymbios/2 model 7: 1 points, 573.44 m, 0.0 s, 1 gases, 0 tanks, 526536b0aabcbd2a
+halcyonSymbios/3 model 7: 2 points, 647.68 m, 0.0 s, 0 gases, 0 tanks, 99403800a804d810
+halcyonSymbios/4 model 7: 1 points, 573.44 m, 0.0 s, 0 gases, 0 tanks, de115a2d23ffc150
+halcyonSymbios/5 model 7: 1 points, 573.44 m, 0.0 s, 0 gases, 0 tanks, a22e0c0b42860a57
+halcyonSymbios/6 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 3a0991038b6db1fb
+halcyonSymbios/7 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 135098ff64aa18be
+halcyonSymbios/8 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 135098ff64aa18be
+halcyonSymbios/9 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 9b952cc3fdb1aa1d
+halcyonSymbios/10 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, d68f6764bcb3f72e
+halcyonSymbios/11 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 1af10b759eecbf09
+halcyonSymbios/12 model 7: 1 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 9ff7f0e7a90b1fb7
+halcyonSymbios/13 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, 725d0e9c27c7beae
+halcyonSymbios/14 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 0 tanks, e8d2bb66ce425dba
+halcyonSymbios/15 model 1: 1 points, 0.0 m, 0.0 s, 3 gases, 0 tanks, 5019a7d3add660a3
+halcyonSymbios/16 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, 181cedb95ab9bedc
+halcyonSymbios/17 model 7: 1 points, 0.0 m, 0.0 s, 2 gases, 1 tanks, b96730510ffd077e
+halcyonSymbios/18 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 1 tanks, aaf4973b31c9afd2
+halcyonSymbios/19 model 7: 1 points, 0.0 m, 0.0 s, 0 gases, 2 tanks, 5311b56568edd44
+halcyonSymbios/20 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 3 tanks, 2f9882e1b674cb01
+halcyonSymbios/21 model 7: 1 points, 0.0 m, 0.0 s, 1 gases, 2 tanks, 185951f9d6040716
+halcyonSymbios/22 model 7: 1 points, 0.0 m, 0.0 s, 2 gases, 0 tanks, bbb199d597588fbf
+halcyonSymbios/23 model 7: 1 points, 0.0 m, 0.0 s, 0 gases, 1 tanks, e00e0119b22c05e9
+halcyonSymbios/24 model 7: 1 points, 637.44 m, 0.0 s, 0 gases, 1 tanks, ca00423bd7ba0302
+halcyonSymbios/25 model 1: 1 points, 0.0 m, 0.0 s, 3 gases, 2 tanks, 6e3be40edc78de2d
+halcyonSymbios/26 model 1: 1 points, 0.0 m, 0.0 s, 0 gases, 5 tanks, 6b65e0a9ea1ba034
+halcyonSymbios/27 model 7: 1 points, 0.0 m, 0.0 s, 0 gases, 3 tanks, b526b24e4d8e8f3c
+halcyonSymbios/28 model 1: 1 points, 0.0 m, 0.0 s, 5 gases, 3 tanks, 3707b3a400110041
+halcyonSymbios/29 model 1: 1 points, 0.0 m, 0.0 s, 5 gases, 2 tanks, c62fb9c94618f54c
+halcyonSymbios/30 model 7: 1 points, 0.0 m, 12.0 s, 0 gases, 1 tanks, 59fc21c81ae2828e
+halcyonSymbios/31 model 7: 1 points, 0.0 m, 0.0 s, 0 gases, 3 tanks, 22c2d0c40e4d9a49
+halcyonSymbios/32 model 7: 1 points, 0.0 m, 12.0 s, 0 gases, 6 tanks, 844de6a680dffff5
+halcyonSymbios/33 model 1: 1 points, 0.0 m, 0.0 s, 3 gases, 1 tanks, c540ca570f4f784f
+halcyonSymbios/34 model 7: 1 points, 0.0 m, 0.0 s, 0 gases, 3 tanks, bf31ec3e85f13bff
+halcyonSymbios/35 model 1: 1 points, 0.0 m, 0.0 s, 5 gases, 4 tanks, e6205e03e23df2f0
+halcyonSymbios/36 model 1: 1 points, 0.0 m, 0.0 s, 8 gases, 4 tanks, 345aa9b8c9c4f2ed
+halcyonSymbios/37 model 1: 1 points, 0.0 m, 0.0 s, 4 gases, 1 tanks, c6a20c06001d95ea
+halcyonSymbios/38 model 1: 2 points, 0.31 m, 956074.0 s, 0 gases, 1 tanks, 996cc75a368566c0
+halcyonSymbios/39 model 7: parserCreationFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/40 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -1))
+halcyonSymbios/41 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/42 model 7: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/43 model 7: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/44 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/45 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/46 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/47 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/48 model 7: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/49 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/50 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -9))
+halcyonSymbios/51 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))
+halcyonSymbios/52 model 1: datetimeRetrievalFailed(__C.dc_status_t(rawValue: -3))

@@ -147,6 +147,9 @@ public enum GenericParser {
         guard status == DC_STATUS_SUCCESS else {
             throw ParserError.sampleProcessingFailed(status)
         }
+        guard !collector.isOverfull else {
+            throw ParserError.sampleProcessingFailed(DC_STATUS_DATAFORMAT)
+        }
         collector.finish()
         return collector
     }

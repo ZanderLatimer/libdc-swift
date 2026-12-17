@@ -74,6 +74,12 @@ extension dc_tank_t {
     }
 }
 
+private extension Double {
+    /// The value, unless it is infinite or not a number. Some computers send
+    /// floating-point figures, and damaged data can hold either.
+    var finite: Double? { isFinite ? self : nil }
+}
+
 extension DiveData.Tank {
     /// libdivecomputer uses zero for a volume, rated pressure or pair of
     /// pressures it does not know, and an all-ones index for an unknown gas.
@@ -81,10 +87,10 @@ extension DiveData.Tank {
     init(_ tank: dc_tank_t) {
         let hasPressures = tank.beginpressure != 0 || tank.endpressure != 0
         self.init(
-            volume: tank.volume == 0 ? nil : tank.volume,
-            workingPressure: tank.workpressure == 0 ? nil : tank.workpressure,
-            beginPressure: hasPressures ? tank.beginpressure : nil,
-            endPressure: hasPressures ? tank.endpressure : nil,
+            volume: tank.volume == 0 ? nil : tank.volume.finite,
+            workingPressure: tank.workpressure == 0 ? nil : tank.workpressure.finite,
+            beginPressure: hasPressures ? tank.beginpressure.finite : nil,
+            endPressure: hasPressures ? tank.endpressure.finite : nil,
             gasMix: tank.gasmix == UInt32.max ? nil : Int(tank.gasmix),
             usage: GasUsage(tank.usage)
         )

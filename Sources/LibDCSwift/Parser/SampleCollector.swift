@@ -6,6 +6,10 @@ import Clibdivecomputer
 /// them.
 final class SampleCollector {
 
+    /// The most points a dive can have. A sample every second for ten days is
+    /// fewer, so a dive with more is damaged.
+    static let maximumPoints = 1_000_000
+
     /// Whether the driver sends every live reading with every sample, so that
     /// one it leaves out has been lost. Other drivers send some readings less
     /// often than they send samples, or only when they change.
@@ -24,6 +28,10 @@ final class SampleCollector {
 
     /// The profile points written out so far.
     private(set) var profile: [DiveProfilePoint] = []
+
+    /// Whether the dive had more than `maximumPoints`. The rest are dropped, so
+    /// the profile is not the whole dive.
+    private(set) var isOverfull = false
 
     // Summary figures; nil until a reading supplies one
     private(set) var maxTime: TimeInterval = 0
@@ -67,10 +75,16 @@ final class SampleCollector {
     ///   - type: The kind of reading
     ///   - value: The reading; only the member matching `type` is valid
     func handle(_ type: dc_sample_type_t, _ value: dc_sample_value_t) {
+        guard !isOverfull else { return }
+
         switch type {
         case DC_SAMPLE_TIME:
             if hasPendingSample {
                 addProfilePoint()
+            }
+            guard profile.count < Self.maximumPoints else {
+                isOverfull = true
+                return
             }
             if sendsCompleteSamples {
                 tankPressures.removeAll()

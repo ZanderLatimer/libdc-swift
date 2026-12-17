@@ -141,6 +141,39 @@ final class DriverRequestTests: XCTestCase {
         XCTAssertEqual(ble_ioctl(nil, DriverRequest.name, nil, 8), DC_STATUS_INVALIDARGS)
     }
 
+    /// Intent: A mistake in the app must give an error, not a crash inside C.
+    func testMissingArgumentsAreRefused() {
+        var count = 0
+        var byte: UInt8 = 0
+        XCTAssertEqual(connectToBLEDevice(nil, "address"), DC_STATUS_INVALIDARGS)
+        XCTAssertEqual(connectToBLEDevice(object, nil), DC_STATUS_INVALIDARGS)
+        XCTAssertEqual(connectToBLEDevice(object, [CChar(bitPattern: 0xFF), 0]), DC_STATUS_INVALIDARGS, "Not text")
+        XCTAssertEqual(ble_set_timeout(nil, 1000), DC_STATUS_INVALIDARGS)
+        XCTAssertEqual(ble_write(nil, &byte, 1, &count), DC_STATUS_INVALIDARGS)
+        XCTAssertEqual(ble_close(nil), DC_STATUS_SUCCESS)
+
+        var parser: OpaquePointer?
+        XCTAssertEqual(create_parser_for_device(nil, nil, DC_FAMILY_DEEPBLU_COSMIQ, 0, &byte, 1), DC_STATUS_INVALIDARGS)
+        XCTAssertEqual(create_parser_for_device(&parser, nil, DC_FAMILY_DEEPBLU_COSMIQ, 0, nil, 1), DC_STATUS_INVALIDARGS)
+        XCTAssertNil(parser)
+    }
+
+    /// Intent: Once the user has cancelled, nothing more may be sent or
+    /// received, or the download goes on until the computer stops answering.
+    func testNothingIsExchangedAfterCancelling() {
+        manager.queuedPackets = [Data([1])]
+        object.pointee.cancel = { _ in 1 }
+        var count = 99
+        var byte: UInt8 = 0
+        XCTAssertEqual(ble_read(object, &byte, 1, &count), DC_STATUS_CANCELLED)
+        XCTAssertEqual(count, 0)
+        XCTAssertEqual(ble_write(object, &byte, 1, &count), DC_STATUS_CANCELLED)
+        XCTAssertEqual(count, 0)
+        XCTAssertEqual(request(DriverRequest.name, blank(8)).status, DC_STATUS_CANCELLED)
+        XCTAssertTrue(manager.writtenData.isEmpty)
+        XCTAssertTrue(manager.readRequests.isEmpty)
+    }
+
     /// Intent: Diver's first adapter has none of the optional methods. It must
     /// keep working, with each missing one reported as unsupported.
     func testAdapterWithoutOptionalMethodsIsUnsupportedNotACrash() {
@@ -325,6 +358,19 @@ final class ManagerOwnershipTests: XCTestCase {
         manager.connectResult = false
         setBLEManager(manager)
         XCTAssertThrowsError(try open())
+        XCTAssertEqual(manager.closeCount, 1)
+    }
+
+    /// Intent: A computer can accept the connection and then never be ready.
+    /// The app must get an answer rather than wait for ever.
+    func testComputerThatNeverBecomesReadyFailsAfterTenSeconds() {
+        let manager = MockBLEManager()
+        manager.isConnected = false
+        setBLEManager(manager)
+        // Does not count time the Mac spends asleep
+        let start = SuspendingClock.now
+        XCTAssertThrowsError(try open()) { XCTAssertEqual($0 as? DeviceConfiguration.DeviceError, .io) }
+        XCTAssertLessThan(SuspendingClock.now - start, .seconds(12))
         XCTAssertEqual(manager.closeCount, 1)
     }
 

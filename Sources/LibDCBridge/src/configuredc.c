@@ -422,6 +422,9 @@ dc_status_t find_descriptor_by_model(dc_descriptor_t **out_descriptor,
     return DC_STATUS_UNSUPPORTED;
 }
 
+// The bytes of an Oceanic dive that can hold its date, for any model
+#define OCEANIC_DATE_SIZE 16
+
 /*--------------------------------------------------------------------
  * Creates a dive data parser for a specific device model
  *------------------------------------------------------------------*/
@@ -433,6 +436,13 @@ dc_status_t create_parser_for_device(dc_parser_t **parser, dc_context_t *context
 
     if (!parser || !data) {
         return DC_STATUS_INVALIDARGS;
+    }
+
+    // The Oceanic driver reads the date without checking that it is there
+    bool is_oceanic = family == DC_FAMILY_OCEANIC_ATOM2 || family == DC_FAMILY_PELAGIC_I330R;
+    if (size < (is_oceanic ? OCEANIC_DATE_SIZE : 1)) {
+        bridge_log(DC_LOGLEVEL_ERROR, "The dive is too short to read: %zu bytes", size);
+        return DC_STATUS_DATAFORMAT;
     }
 
     rc = find_descriptor_by_model(&descriptor, family, model);

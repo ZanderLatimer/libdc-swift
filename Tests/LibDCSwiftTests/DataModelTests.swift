@@ -117,6 +117,17 @@ final class DiveDataTests: XCTestCase {
         XCTAssertTrue(model.description.contains("70"), "Description should include GF high")
     }
 
+    /// Intent: Every model a computer can report needs its own name on screen.
+    func testEveryDecoModelHasItsOwnDescription() {
+        typealias Model = DiveData.DecoModel
+        XCTAssertEqual(Model(type: .none, conservatism: 2).description, "None")
+        XCTAssertEqual(Model(type: .vpm, conservatism: 0).description, "VPM")
+        XCTAssertEqual(Model(type: .vpm, conservatism: 3).description, "VPM (3)")
+        let names = [Model.DecoType.none, .buhlmann, .vpm, .rgbm, .dciem].map(\.description)
+        XCTAssertEqual(Set(names).count, names.count)
+        XCTAssertEqual(DiveEvent(.ascent).description, DiveEvent.Kind.ascent.description)
+    }
+
     /// Intent: DiveMode tells the user what kind of diving was done.
     /// Each mode has distinct implications for gas planning and risk.
 

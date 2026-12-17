@@ -56,6 +56,9 @@ struct SyntheticShearwaterDive {
     /// Latitude and longitude in hundred-thousandths of a degree
     var location: (latitude: Int32, longitude: Int32)?
 
+    /// The bytes the computer uses to identify the dive, which are its date.
+    var fingerprint: Data { Data(bytes[12..<16]) }
+
     /// The record size, in bytes.
     static let recordSize = 32
 

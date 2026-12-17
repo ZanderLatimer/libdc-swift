@@ -99,11 +99,6 @@ private final class SimulatedDeepblu: MockBLEManager {
 
 final class DownloadTests: XCTestCase {
 
-    private final class Download {
-        var dives: [DiveData] = []
-        var device: UnsafeMutablePointer<device_data_t>?
-    }
-
     private let newest = SimulatedDeepblu.Dive(day: 14, pressures: [2000, 3000, 2500])
     private let oldest = SimulatedDeepblu.Dive(day: 12, pressures: [1500, 1800])
 
@@ -116,35 +111,8 @@ final class DownloadTests: XCTestCase {
         from computer: SimulatedDeepblu,
         passes: Int = 1,
         configure: (UnsafeMutablePointer<device_data_t>) -> Void = { _ in }
-    ) throws -> (dives: [DiveData], serial: UInt32, error: DeviceConfiguration.DeviceError?) {
-        setBLEManager(computer)
-        let device = try DeviceConfiguration.openDevice(
-            name: TestDevice.deepbluName, deviceAddress: TestDevice.address, family: DC_FAMILY_NULL, model: 0
-        )
-        defer { DeviceConfiguration.closeDevice(device) }
-        configure(device)
-
-        let download = Download()
-        download.device = device
-        var status = DC_STATUS_SUCCESS
-        for _ in 0..<passes {
-            download.dives = []
-            status = dc_device_foreach(device.pointee.device, { data, size, fingerprint, fingerprintSize, userdata in
-                let download = Unmanaged<Download>.fromOpaque(userdata!).takeUnretainedValue()
-                let device = download.device!
-                guard let (family, model) = DeviceConfiguration.identity(of: device),
-                      let dive = try? GenericParser.parseDiveData(
-                    family: family, model: model,
-                    diveNumber: download.dives.count + 1,
-                    diveData: data!, dataSize: Int(size),
-                    fingerprint: Data(bytes: fingerprint!, count: Int(fingerprintSize)),
-                    context: device.pointee.context
-                ) else { return 0 }
-                download.dives.append(dive)
-                return 1
-            }, Unmanaged.passUnretained(download).toOpaque())
-        }
-        return (download.dives, device.pointee.devinfo.serial, DeviceConfiguration.DeviceError(status: status))
+    ) throws -> DownloadHarness.Result {
+        try DownloadHarness.download(from: computer, name: TestDevice.deepbluName, passes: passes, configure: configure)
     }
 
     func testEveryDiveIsDownloadedAndParsed() throws {

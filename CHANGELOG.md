@@ -37,6 +37,8 @@ Changes in this fork since upstream's 1.4.1.
 - The computer's own dive time, depths and time zone were ignored
 - Tank pressure, PPO2 and setpoint were repeated after a Shearwater lost them
 - Dates that do not exist were turned into other dates
+- Damaged dives could use all memory, read past their end, or produce a tank
+  that cannot be saved as JSON
 
 ### Removed
 - Bluetooth scanning, the download manager and the SwiftUI layer
