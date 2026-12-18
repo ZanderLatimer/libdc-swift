@@ -5,7 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-Changes in this fork since upstream's 1.4.1.
+
+## [0.1.0] - 2026-12-17
+The first release of this fork, with its own version numbers. Changes since
+upstream's 1.4.1.
 
 ### Changed
 - Requires iOS 18 or macOS 15 and Swift 6.2, and builds in Swift 6 mode
@@ -142,3 +145,5 @@ Changes in this fork since upstream's 1.4.1.
 [1.3.0]: https://github.com/latishab/LibDCSwift/releases/tag/1.3.0
 [1.4.0]: https://github.com/latishab/LibDCSwift/releases/tag/1.4.0
 [1.4.1]: https://github.com/latishab/LibDCSwift/releases/tag/1.4.1
+[0.1.0]: https://github.com/ZanderLatimer/libdc-swift/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ZanderLatimer/libdc-swift/compare/v0.1.0...HEAD
